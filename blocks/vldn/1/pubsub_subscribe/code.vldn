@@ -55,7 +55,7 @@ fn fail(status) {
     state::set("pending_message", "")
     output::set("status", status)
     output::set("success", false)
-    if (status == 401) {
+    if (status == 401 or status == 403) {
         state::set("token_expiry", 0)
     }
 }

@@ -170,7 +170,7 @@ extern fn http::on_response(status, body, headers) {
             // Publish failed - drop the pending batch
             output::set("dropped", output::get("dropped") + state::get("pending_count"))
             state::set("pending_count", 0)
-            if (status == 401) {
+            if (status == 401 or status == 403) {
                 state::set("token_expiry", 0)
             }
         }
