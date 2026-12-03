@@ -23,10 +23,21 @@
       "default": "false"
     }
   ],
-  "config": [],
+  "config": [
+    {
+      "id": "enable_default",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
   "state": [
     {
       "id": "prev_input",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "has_enable",
       "type": "BOOLEAN",
       "default": "false"
     }

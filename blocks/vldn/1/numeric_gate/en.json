@@ -1,0 +1,36 @@
+{
+  "description": "Conditionally passes or blocks a numeric value based on the state of an enable input. When the input changes and the gate is enabled, the new value is forwarded to the output. When the gate is disabled, changes are dropped and the output keeps its last value.",
+  "inputs": [
+    {
+      "id": "input",
+      "name": "Input",
+      "description": "Numeric value. A change is forwarded to the output only while the gate is enabled."
+    },
+    {
+      "id": "enable",
+      "name": "Enable",
+      "description": "Level input checked at the moment the value changes. When true, values pass through. When false, values are blocked. Changing this input does not trigger output on its own."
+    }
+  ],
+  "outputs": [
+    {
+      "id": "output",
+      "name": "Output",
+      "description": "Last value that passed through the gate."
+    }
+  ],
+  "config": [
+    {
+      "id": "enable_default",
+      "name": "Enabled by default",
+      "description": "State of the gate until the enable input receives its first value. When on (default), values pass until enable is set to false. When off, values are blocked until enable is set to true."
+    }
+  ],
+  "state": [
+    {
+      "id": "has_enable",
+      "name": "Enable received",
+      "description": "True once the enable input has received a value, after which the input replaces the configured default."
+    }
+  ]
+}

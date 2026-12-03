@@ -1,0 +1,40 @@
+{
+  "name": "Numeric gate",
+  "group": "process",
+  "inputs": [
+    {
+      "id": "input",
+      "abbrev": "I",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "enable",
+      "abbrev": "E",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "output",
+      "abbrev": "O",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ],
+  "config": [
+    {
+      "id": "enable_default",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
+  "state": [
+    {
+      "id": "has_enable",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ]
+}

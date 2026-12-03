@@ -1,0 +1,19 @@
+name: "explicit enable false overrides default true"
+
+config:
+  enable_default: true
+
+steps:
+  - action: "set_inputs"
+    comment: "Disable explicitly"
+    inputs:
+      enable: false
+
+  - action: "set_inputs"
+    inputs:
+      input: true
+
+  - action: "assert_outputs"
+    comment: "Blocked"
+    expected_outputs:
+      output: false

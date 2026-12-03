@@ -19,12 +19,23 @@
       "description": "Przekazany impuls. Odzwierciedla impuls wejściowy, gdy bramka jest aktywna."
     }
   ],
-  "config": [],
+  "config": [
+    {
+      "id": "enable_default",
+      "name": "Domyślnie aktywna",
+      "description": "Stan bramki do czasu, aż wejście zezwalające otrzyma pierwszą wartość. Gdy włączone (domyślnie), impulsy przechodzą, dopóki zezwolenie nie zostanie ustawione na fałsz. Gdy wyłączone, impulsy są blokowane, dopóki zezwolenie nie zostanie ustawione na prawdę."
+    }
+  ],
   "state": [
     {
       "id": "prev_input",
       "name": "Poprzedni stan wejścia",
       "description": "Przechowuje poprzedni stan wejścia do wykrywania zboczy narastających i opadających."
+    },
+    {
+      "id": "has_enable",
+      "name": "Odebrano zezwolenie",
+      "description": "Prawda, gdy wejście zezwalające otrzymało wartość. Od tego momentu wejście zastępuje skonfigurowaną wartość domyślną."
     }
   ]
 }

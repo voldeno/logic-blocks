@@ -1,0 +1,36 @@
+{
+  "description": "Przepuszcza lub blokuje wartość liczbową w zależności od stanu wejścia zezwalającego. Gdy wejście się zmienia, a bramka jest aktywna, nowa wartość trafia na wyjście. Gdy bramka jest nieaktywna, zmiany są odrzucane, a wyjście zachowuje ostatnią wartość.",
+  "inputs": [
+    {
+      "id": "input",
+      "name": "Wejście",
+      "description": "Wartość liczbowa. Zmiana jest przekazywana na wyjście tylko wtedy, gdy bramka jest aktywna."
+    },
+    {
+      "id": "enable",
+      "name": "Zezwolenie",
+      "description": "Wejście stanowe sprawdzane w momencie zmiany wartości. Gdy aktywne, wartości są przepuszczane. Gdy nieaktywne, są blokowane. Zmiana tego wejścia nie wyzwala wyjścia."
+    }
+  ],
+  "outputs": [
+    {
+      "id": "output",
+      "name": "Wyjście",
+      "description": "Ostatnia wartość, która przeszła przez bramkę."
+    }
+  ],
+  "config": [
+    {
+      "id": "enable_default",
+      "name": "Domyślnie aktywna",
+      "description": "Stan bramki do czasu, aż wejście zezwalające otrzyma pierwszą wartość. Gdy włączone (domyślnie), wartości przechodzą, dopóki zezwolenie nie zostanie ustawione na fałsz. Gdy wyłączone, wartości są blokowane, dopóki zezwolenie nie zostanie ustawione na prawdę."
+    }
+  ],
+  "state": [
+    {
+      "id": "has_enable",
+      "name": "Odebrano zezwolenie",
+      "description": "Prawda, gdy wejście zezwalające otrzymało wartość. Od tego momentu wejście zastępuje skonfigurowaną wartość domyślną."
+    }
+  ]
+}

@@ -1,0 +1,40 @@
+{
+  "name": "String gate",
+  "group": "process",
+  "inputs": [
+    {
+      "id": "input",
+      "abbrev": "I",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "enable",
+      "abbrev": "E",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "output",
+      "abbrev": "O",
+      "type": "STRING",
+      "default": ""
+    }
+  ],
+  "config": [
+    {
+      "id": "enable_default",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
+  "state": [
+    {
+      "id": "has_enable",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ]
+}

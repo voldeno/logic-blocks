@@ -1,0 +1,61 @@
+name: "enable default false blocks until enabled"
+
+config:
+  enable_default: false
+
+steps:
+  - action: "set_inputs"
+    comment: "Pulse without ever setting enable"
+    inputs:
+      input: true
+
+  - action: "assert_outputs"
+    comment: "Blocked (enable defaults to false)"
+    expected_outputs:
+      output: false
+
+  - action: "set_inputs"
+    inputs:
+      input: false
+
+  - action: "set_inputs"
+    comment: "Enable the gate"
+    inputs:
+      enable: true
+
+  - action: "assert_outputs"
+    comment: "Enabling does not trigger output"
+    expected_outputs:
+      output: false
+
+  - action: "set_inputs"
+    comment: "Pulse while enabled"
+    inputs:
+      input: true
+
+  - action: "assert_outputs"
+    comment: "Passes"
+    expected_outputs:
+      output: true
+
+  - action: "set_inputs"
+    inputs:
+      input: false
+
+  - action: "assert_outputs"
+    expected_outputs:
+      output: false
+
+  - action: "set_inputs"
+    comment: "Disable again; the input now rules, not the default"
+    inputs:
+      enable: false
+
+  - action: "set_inputs"
+    inputs:
+      input: true
+
+  - action: "assert_outputs"
+    comment: "Blocked"
+    expected_outputs:
+      output: false
