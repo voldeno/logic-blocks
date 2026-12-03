@@ -1,11 +1,24 @@
+// Until the enable input has been driven by the graph at least once, the gate
+// follows the "enable_default" config. After that, the input rules.
+fn is_enabled() {
+    if (state::get("has_enable")) {
+        return input::get("enable")
+    }
+    return config::get("enable_default")
+}
+
 channel = input::channel()
 value = input::value()
+
+if (channel == "enable") {
+    state::set("has_enable", true)
+}
 
 if (channel == "input") {
     prev_input = state::get("prev_input")
 
     if (value and !prev_input) {
-        if (input::get("enable")) {
+        if (is_enabled()) {
             output::set("output", true)
         }
     }

@@ -19,12 +19,23 @@
       "description": "Forwarded pulse. Mirrors the input pulse when the gate is enabled."
     }
   ],
-  "config": [],
+  "config": [
+    {
+      "id": "enable_default",
+      "name": "Enabled by default",
+      "description": "State of the gate until the enable input receives its first value. When on (default), pulses pass until enable is set to false. When off, pulses are blocked until enable is set to true."
+    }
+  ],
   "state": [
     {
       "id": "prev_input",
       "name": "Previous input state",
       "description": "Stores the previous state of the input to detect rising and falling edges."
+    },
+    {
+      "id": "has_enable",
+      "name": "Enable received",
+      "description": "True once the enable input has received a value, after which the input replaces the configured default."
     }
   ]
 }

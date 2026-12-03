@@ -1,0 +1,28 @@
+name: "default enable passes values"
+
+config: {}
+
+steps:
+  - action: "set_inputs"
+    comment: "Value without ever setting enable"
+    inputs:
+      input: "hello"
+
+  - action: "assert_outputs"
+    comment: "Passes (enable defaults to true)"
+    expected_outputs:
+      output: "hello"
+
+  - action: "set_inputs"
+    comment: "Disable the gate"
+    inputs:
+      enable: false
+
+  - action: "set_inputs"
+    inputs:
+      input: "blocked"
+
+  - action: "assert_outputs"
+    comment: "Output keeps the last passed value"
+    expected_outputs:
+      output: "hello"
