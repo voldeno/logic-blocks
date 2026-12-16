@@ -151,6 +151,11 @@
       "id": "last_movement_ts",
       "name": "Last movement timestamp",
       "description": "Timestamp of the last movement of the shading device used to add a motor lock pause on direction change"
+    },
+    {
+      "id": "moving",
+      "name": "Moving",
+      "description": "Whether the block drives the motor, kept so that a restart during a move is recognized"
     }
   ]
 }

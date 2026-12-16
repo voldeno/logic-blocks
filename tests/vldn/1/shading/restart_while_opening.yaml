@@ -1,0 +1,42 @@
+name: "restart while opening ends fully open"
+
+config:
+  shading_type: 1 # roller blinds
+  opening_duration: 1
+  closing_duration: 1
+  return_duration: 0.2
+  motor_lock_duration: 0
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      full_open: true
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "assert_outputs"
+    comment: "Still opening"
+    expected_outputs:
+      open: true
+      close: false
+
+  - action: "restart"
+    comment: "The hub restarts mid-move: the relay stays on and the motor runs up to the end-stop"
+
+  - action: "assert_outputs"
+    comment: "Taken as fully open, and the direction relay is released"
+    expected_outputs:
+      open: false
+      close: false
+      position: 100
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "assert_outputs"
+    comment: "Nothing moves after the restore"
+    expected_outputs:
+      open: false
+      close: false
+      position: 100

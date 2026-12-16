@@ -190,25 +190,29 @@
       "id": "position",
       "type": "NUMBER",
       "unit": "%",
-      "default": "0.0"
+      "default": "0.0",
+      "persistent": true
     },
     {
       "id": "desired_position",
       "type": "NUMBER",
       "unit": "%",
-      "default": "0.0"
+      "default": "0.0",
+      "persistent": true
     },
     {
       "id": "slats",
       "type": "NUMBER",
       "unit": "%",
-      "default": "0.0"
+      "default": "0.0",
+      "persistent": true
     },
     {
       "id": "desired_slats",
       "type": "NUMBER",
       "unit": "%",
-      "default": "0.0"
+      "default": "0.0",
+      "persistent": true
     },
     {
       "id": "steps_left",
@@ -225,13 +229,20 @@
     {
       "id": "was_opening",
       "type": "BOOLEAN",
-      "default": "false"
+      "default": "false",
+      "persistent": true
     },
     {
       "id": "last_movement_ts",
       "type": "NUMBER",
       "unit": "milliseconds",
       "default": "-60000"
+    },
+    {
+      "id": "moving",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
     }
   ]
 }

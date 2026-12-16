@@ -35,6 +35,7 @@
     {"id": "steps_left", "name": "Pozostałe kroki", "description": "Liczba kroków pozostałych do zakończenia bieżącego ruchu"},
     {"id": "steps_left_slats", "name": "Pozostałe kroki dla lameli", "description": "Liczba kroków pozostałych do zakończenia bieżącego ruchu dla lameli"},
     {"id": "was_opening", "name": "Był otwierany", "description": "Wskazuje czy poprzedni ruch był w kierunku otwierania"},
-    {"id": "last_movement_ts", "name": "Znacznik czasu ostatniego ruchu", "description": "Znacznik czasu ostatniego ruchu używany do pauzy blokady silnika"}
+    {"id": "last_movement_ts", "name": "Znacznik czasu ostatniego ruchu", "description": "Znacznik czasu ostatniego ruchu używany do pauzy blokady silnika"},
+    {"id": "moving", "name": "W ruchu", "description": "Czy blok steruje silnikiem; zapamiętywane, żeby rozpoznać restart w trakcie ruchu"}
   ]
 }

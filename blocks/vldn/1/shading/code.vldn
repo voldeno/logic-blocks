@@ -26,6 +26,7 @@ fn open_close(open) {
     output::set("open", open)
     output::set("close", !open)
     state::set("was_opening", open)
+    state::set("moving", true)
 }
 
 fn open() {
@@ -40,6 +41,7 @@ fn stop() {
     callback::clear()
     output::set("open", false)
     output::set("close", false)
+    state::set("moving", false)
 }
 
 // slats exists only for venetian blinds, so ensure they are zeroed for other configurations
@@ -50,6 +52,28 @@ if (shading_type != 0 and state::get("slats") != 0) {
 if (state::get("slats") >= 100 and state::get("position") <= 0) {
     // 0 and 100 position of slats are equal on position == 0
     state::set("slats", 0)
+}
+
+// The hub restarted and restored the persistent state. Nothing drives the motor any more.
+if (channel == "restore") {
+    if (state::get("moving")) {
+        // A restart of the hub alone leaves the direction relay on, so the motor runs up to its
+        // end-stop: the shading is fully open or fully closed now, not where the last write saw it.
+        end_position = 0
+        if (state::get("was_opening")) {
+            end_position = 100
+        }
+        state::set("position", end_position)
+        state::set("desired_position", end_position)
+        // fully open: slats closed (0); fully closed: 0 and 100 are the same slats position
+        state::set("slats", 0)
+        state::set("desired_slats", 0)
+    }
+    // releases a direction relay left on by the restart
+    stop()
+    output::set("position", math::round(state::get("position")))
+    output::set("slats", math::round(state::get("slats")))
+    return
 }
 
 fn calculate_position_diff(position_in) {

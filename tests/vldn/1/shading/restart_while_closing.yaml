@@ -1,0 +1,47 @@
+name: "restart while closing ends fully closed"
+
+config:
+  shading_type: 1 # roller blinds
+  opening_duration: 1
+  closing_duration: 1
+  return_duration: 0.2
+  motor_lock_duration: 0
+
+steps:
+  - action: "set_inputs"
+    comment: "Open to 60%"
+    inputs:
+      position: 60
+
+  - action: "wait"
+    duration_ms: 650
+
+  - action: "assert_outputs"
+    expected_outputs:
+      open: false
+      close: false
+      position: 60
+
+  - action: "set_inputs"
+    comment: "Close to 30%"
+    inputs:
+      position: 30
+
+  - action: "wait"
+    duration_ms: 150
+
+  - action: "assert_outputs"
+    comment: "Still closing"
+    expected_outputs:
+      open: false
+      close: true
+
+  - action: "restart"
+    comment: "The hub restarts mid-move: the motor runs down to the end-stop"
+
+  - action: "assert_outputs"
+    comment: "Taken as fully closed, and the direction relay is released"
+    expected_outputs:
+      open: false
+      close: false
+      position: 0
