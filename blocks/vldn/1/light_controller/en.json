@@ -1,0 +1,326 @@
+{
+  "description": "Controls the lights of a room: up to 8 circuits and 8 scenes. Link the outputs C1 - C8 to the CMD inputs of light blocks. A click of the button steps through the scenes, a double click switches off, holding dims down or up.",
+  "inputs": [
+    {
+      "id": "button",
+      "name": "Button",
+      "description": "State of the button, high while pressed. Link it to the ON output of a switch block, not to C, or holding will not work. Click: next scene, off after the last one. Double click: off. Hold: dim down or up."
+    },
+    {
+      "id": "next",
+      "name": "Next scene",
+      "description": "A pulse selects the next scene and switches off after the last one"
+    },
+    {
+      "id": "prev",
+      "name": "Previous scene",
+      "description": "A pulse selects the previous scene and switches off before the first one"
+    },
+    {
+      "id": "scene",
+      "name": "Scene",
+      "description": "Selects the scene with the given number: 0 - off, 1 - 8 - scene, 99 - all on. Other numbers are ignored."
+    },
+    {
+      "id": "on",
+      "name": "All on",
+      "description": "A pulse switches all circuits on"
+    },
+    {
+      "id": "off",
+      "name": "Off / lock",
+      "description": "A pulse switches the lights off. While high, the other inputs are ignored."
+    },
+    {
+      "id": "set",
+      "name": "Set circuit",
+      "description": "Changes one circuit, e.g. 2:70 - brightness 70 %, 2:0 - off, 2:on - last brightness"
+    },
+    {
+      "id": "motion",
+      "name": "Motion",
+      "description": "High while the sensor detects motion. Selects the presence scene; after the motion the light stays on for the hold time."
+    },
+    {
+      "id": "presence",
+      "name": "Presence",
+      "description": "High as long as somebody is in the room. Selects the presence scene; the light goes off as soon as the presence ends."
+    },
+    {
+      "id": "disable_presence",
+      "name": "Disable automation",
+      "description": "While high, motion and presence are ignored"
+    },
+    {
+      "id": "brightness",
+      "name": "Measured brightness",
+      "description": "Brightness of the room in lx. Above the threshold motion and presence do not switch the light on. Leave it unlinked without a sensor."
+    }
+  ],
+  "outputs": [
+    {
+      "id": "scene",
+      "name": "Active scene",
+      "description": "0 - off, 1 - 8 - scene, 99 - all on, -1 - set by hand"
+    },
+    {
+      "id": "any_on",
+      "name": "Light on",
+      "description": "High when at least one circuit is lit"
+    },
+    {
+      "id": "double_click",
+      "name": "Double click",
+      "description": "A pulse after a double click of the button, e.g. to switch off the whole house"
+    },
+    {
+      "id": "c1",
+      "name": "Circuit 1",
+      "description": "Level of circuit 1: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    },
+    {
+      "id": "c2",
+      "name": "Circuit 2",
+      "description": "Level of circuit 2: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    },
+    {
+      "id": "c3",
+      "name": "Circuit 3",
+      "description": "Level of circuit 3: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    },
+    {
+      "id": "c4",
+      "name": "Circuit 4",
+      "description": "Level of circuit 4: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    },
+    {
+      "id": "c5",
+      "name": "Circuit 5",
+      "description": "Level of circuit 5: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    },
+    {
+      "id": "c6",
+      "name": "Circuit 6",
+      "description": "Level of circuit 6: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    },
+    {
+      "id": "c7",
+      "name": "Circuit 7",
+      "description": "Level of circuit 7: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    },
+    {
+      "id": "c8",
+      "name": "Circuit 8",
+      "description": "Level of circuit 8: brightness + 1000 × tint. Link it to the CMD input of a light block."
+    }
+  ],
+  "config": [
+    {
+      "id": "circuits",
+      "name": "Circuits",
+      "description": "List of circuits: name|type, separated by semicolons. Type: 0 - on/off, 1 - dimmable, 2 - tunable white, 3 - color. An empty position is an unused circuit."
+    },
+    {
+      "id": "scene_1",
+      "name": "Scene 1",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "scene_2",
+      "name": "Scene 2",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "scene_3",
+      "name": "Scene 3",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "scene_4",
+      "name": "Scene 4",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "scene_5",
+      "name": "Scene 5",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "scene_6",
+      "name": "Scene 6",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "scene_7",
+      "name": "Scene 7",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "scene_8",
+      "name": "Scene 8",
+      "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
+    },
+    {
+      "id": "double_click_ms",
+      "name": "Double click time",
+      "description": "The longest gap between the clicks of a double click"
+    },
+    {
+      "id": "hold_ms",
+      "name": "Hold time",
+      "description": "A button pressed for this long starts dimming"
+    },
+    {
+      "id": "dim_step",
+      "name": "Dimming step",
+      "description": "Change of brightness every 200 ms while the button is held"
+    },
+    {
+      "id": "min_brightness",
+      "name": "Lowest brightness",
+      "description": "Lower limit of dimming with the button"
+    },
+    {
+      "id": "all_on_brightness",
+      "name": "All on brightness",
+      "description": "Brightness of the circuits after switching all on"
+    },
+    {
+      "id": "presence_scene",
+      "name": "Presence scene",
+      "description": "Number of the scene selected by motion or presence, 0 - none"
+    },
+    {
+      "id": "brightness_threshold",
+      "name": "Brightness threshold",
+      "description": "Motion and presence switch the light on only up to this brightness"
+    },
+    {
+      "id": "motion_timeout",
+      "name": "Hold after motion",
+      "description": "How long the light stays on after the motion, 0 - goes off right away"
+    },
+    {
+      "id": "manual_timeout",
+      "name": "Manual light timeout",
+      "description": "How long after the room is left a light switched on by hand goes off, 0 - never"
+    },
+    {
+      "id": "block_timeout",
+      "name": "Block after switching off",
+      "description": "After switching off by hand the automation returns when there is no motion for this long"
+    }
+  ],
+  "state": [
+    {
+      "id": "scene",
+      "name": "Active scene",
+      "description": "Number of the active scene"
+    },
+    {
+      "id": "levels",
+      "name": "Levels",
+      "description": "Current levels of the circuits"
+    },
+    {
+      "id": "last_levels",
+      "name": "Last levels",
+      "description": "Last non-zero levels of the circuits"
+    },
+    {
+      "id": "last_button",
+      "name": "Last button state",
+      "description": "Previous state of the button input"
+    },
+    {
+      "id": "last_next",
+      "name": "Last next state",
+      "description": "Previous state of the next scene input"
+    },
+    {
+      "id": "last_prev",
+      "name": "Last previous state",
+      "description": "Previous state of the previous scene input"
+    },
+    {
+      "id": "last_on",
+      "name": "Last on state",
+      "description": "Previous state of the all on input"
+    },
+    {
+      "id": "last_off",
+      "name": "Last off state",
+      "description": "Previous state of the off input, high locks the block"
+    },
+    {
+      "id": "released_at",
+      "name": "Release time",
+      "description": "Time of the last click"
+    },
+    {
+      "id": "hold_at",
+      "name": "Hold start",
+      "description": "Time at which dimming begins"
+    },
+    {
+      "id": "dim_at",
+      "name": "Next dimming step",
+      "description": "Time of the next dimming step"
+    },
+    {
+      "id": "dim_up",
+      "name": "Next direction",
+      "description": "Direction of the next dimming, high when up"
+    },
+    {
+      "id": "dimming_up",
+      "name": "Current direction",
+      "description": "Direction of the dimming in progress, high when up"
+    },
+    {
+      "id": "pulse_until",
+      "name": "Pulse end",
+      "description": "Time at which the double click pulse ends"
+    },
+    {
+      "id": "owner",
+      "name": "Light switched on by",
+      "description": "0 - off, 1 - automation, 2 - by hand"
+    },
+    {
+      "id": "motion_on",
+      "name": "Motion detected",
+      "description": "Last state of the motion taken into account"
+    },
+    {
+      "id": "presence_on",
+      "name": "Presence detected",
+      "description": "Last state of the presence taken into account"
+    },
+    {
+      "id": "occupied",
+      "name": "Room occupied",
+      "description": "High during motion, presence and the hold time"
+    },
+    {
+      "id": "blocked",
+      "name": "Automation blocked",
+      "description": "High after switching the light off by hand"
+    },
+    {
+      "id": "motion_until",
+      "name": "Hold end",
+      "description": "Time at which the hold after motion ends"
+    },
+    {
+      "id": "manual_until",
+      "name": "Manual light off",
+      "description": "Time at which a light switched on by hand goes off"
+    },
+    {
+      "id": "block_until",
+      "name": "Block end",
+      "description": "Time at which the block of the automation ends"
+    }
+  ]
+}

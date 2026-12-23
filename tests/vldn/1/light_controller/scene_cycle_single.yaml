@@ -1,0 +1,57 @@
+name: "a single scene works as an on/off switch"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      next: true
+
+  - action: "set_inputs"
+    inputs:
+      next: false
+
+  - action: "assert_outputs"
+    comment: "On"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070
+
+  - action: "set_inputs"
+    inputs:
+      next: true
+
+  - action: "set_inputs"
+    inputs:
+      next: false
+
+  - action: "assert_outputs"
+    comment: "Off"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      next: true
+
+  - action: "set_inputs"
+    inputs:
+      next: false
+
+  - action: "assert_outputs"
+    comment: "On again"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070

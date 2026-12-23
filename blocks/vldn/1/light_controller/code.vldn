@@ -1,0 +1,582 @@
+// Light controller.
+//
+// Drives up to 8 light circuits of a room, usually light blocks linked to
+// their cmd input, and recalls scenes from a wall button, logic or the app.
+//
+// Level of a circuit, the number on c1..c8 and in the scenes:
+//   level = brightness + 1000 * tint
+//   tint  0                                    keeps the current color
+//         1000..10000                          white, K
+//         1000000 + 1000 * hue + saturation    color
+// It stays below 2^31, as the mobile apps cut integers to 32 bits.
+//
+// Configuration formats:
+//   circuits   name|type;name|type;...  the position is the circuit number, an
+//              empty one is unused. Types match the features of the light block:
+//              0 on/off, 1 dimmable, 2 tunable white, 3 color
+//   scene_N    name|level;level;...     empty when there is no such scene
+//
+// Scene numbers: 0 off, 1..8 configured scenes, 99 all on, -1 set by hand.
+//
+// Automation: the room is occupied while presence or motion is high and for
+// motion_timeout after the motion. A sensor lights a dark room and the light
+// goes off with the end of the occupancy, unless somebody took it over by hand
+// (owner). Switching off by hand blocks the automation until the room is empty.
+//
+// A block has a single timer, so every pending action keeps its own deadline in
+// the state (0 when idle) and the timer is always set to the nearest one.
+
+fn is_level(level) {
+    if (level < 0 or level % 1000 > 100) {
+        return false
+    }
+    tint = level / 1000
+    if (tint >= 1000000) {
+        return (tint - 1000000) / 1000 <= 360 and tint % 1000 <= 100
+    }
+    return tint == 0 or (tint >= 1000 and tint <= 10000)
+}
+
+// The level written in a text, -1 when it is not a valid one.
+fn read_level(text) {
+    text = str::trim(text)
+    if (!str::is_number(text)) {
+        return -1
+    }
+    level = math::int(math::round(str::number(text)))
+    if (!is_level(level)) {
+        return -1
+    }
+    return level
+}
+
+fn read_levels(text) {
+    levels = array::new()
+    items = str::split(text, ";")
+    while (array::len(levels) < 8) {
+        level = 0
+        if (str::split_has_next(items)) {
+            level = read_level(str::split_next(items))
+        }
+        if (level % 1000 <= 0) {
+            level = 0
+        }
+        array::append(levels, level)
+    }
+    return levels
+}
+
+fn write_levels(levels) {
+    text = str::fmt("{}", array::get_at(levels, 0))
+    i = 1
+    while (i < 8) {
+        text = str::fmt("{};{}", text, array::get_at(levels, i))
+        i += 1
+    }
+    return text
+}
+
+// Types of the circuits, -1 for the unused ones.
+fn circuit_types() {
+    types = array::new()
+    items = str::split(config::get("circuits"), ";")
+    while (array::len(types) < 8) {
+        type = -1
+        if (str::split_has_next(items)) {
+            item = str::trim(str::split_next(items))
+            if (item != "") {
+                type = 0
+                parts = str::split(item, "|")
+                name = str::split_next(parts)
+                kind = str::trim(str::split_next(parts))
+                if (str::is_number(kind)) {
+                    type = math::int(str::number(kind))
+                }
+            }
+        }
+        array::append(types, type)
+    }
+    return types
+}
+
+fn scene_exists(scene) {
+    if (scene < 1 or scene > 8) {
+        return false
+    }
+    return str::trim(config::get(str::fmt("scene_{}", scene))) != ""
+}
+
+fn scene_levels(scene) {
+    parts = str::split(config::get(str::fmt("scene_{}", scene)), "|")
+    name = str::split_next(parts)
+    return read_levels(str::split_next(parts))
+}
+
+// Makes the levels current. The outputs of unchanged circuits are left alone
+// unless all of them are to be sent, which also corrects a lamp that was
+// changed behind the back of this block.
+fn apply(levels, scene, send_all) {
+    types = circuit_types()
+    last_levels = read_levels(state::get("last_levels"))
+    any_on = false
+    i = 0
+    while (i < 8) {
+        if (array::get_at(types, i) < 0) {
+            array::put_at(levels, i, 0)
+        }
+        level = array::get_at(levels, i)
+        if (level > 0) {
+            any_on = true
+            array::put_at(last_levels, i, level)
+        }
+        id = str::fmt("c{}", i + 1)
+        if (send_all or output::get(id) != level) {
+            output::set(id, level)
+        }
+        i += 1
+    }
+    if (!any_on) {
+        state::set("owner", 0)
+        if (scene == -1) {
+            scene = 0
+        }
+    }
+    state::set("levels", write_levels(levels))
+    state::set("last_levels", write_levels(last_levels))
+    state::set("scene", scene)
+    output::set("scene", scene)
+    output::set("any_on", any_on)
+}
+
+fn all_on_levels() {
+    brightness = math::int(math::round(config::get("all_on_brightness")))
+    levels = array::new()
+    while (array::len(levels) < 8) {
+        array::append(levels, brightness)
+    }
+    return levels
+}
+
+fn select(scene) {
+    if (scene == 0) {
+        apply(read_levels(""), 0, true)
+    } else if (scene == 99) {
+        apply(all_on_levels(), 99, true)
+    } else if (scene_exists(scene)) {
+        apply(scene_levels(scene), scene, true)
+    } else {
+        return false
+    }
+    state::set("dim_at", 0)
+    state::set("dim_up", false)
+    return true
+}
+
+fn seconds(id) {
+    return math::int(math::round(config::get(id) * 1000))
+}
+
+// Somebody has just changed the light, whoever lit it before.
+fn taken_over() {
+    now = time::uptime()
+    if (output::get("any_on")) {
+        state::set("owner", 2)
+        state::set("blocked", false)
+        state::set("block_until", 0)
+        if (state::get("manual_until") != 0) {
+            state::set("manual_until", now + seconds("manual_timeout"))
+        }
+        return
+    }
+    state::set("blocked", true)
+    state::set("manual_until", 0)
+    state::set("motion_until", 0)
+    if (!state::get("motion_on") and !state::get("presence_on")) {
+        state::set("occupied", false)
+        state::set("block_until", now + seconds("block_timeout"))
+    }
+}
+
+fn select_by_hand(scene) {
+    if (select(scene)) {
+        taken_over()
+    }
+}
+
+fn is_dark() {
+    brightness = input::get("brightness")
+    return brightness < 0 or brightness <= config::get("brightness_threshold")
+}
+
+// Follows the sensors. Runs after each of their changes and after the timers.
+fn automate() {
+    now = time::uptime()
+    enabled = !input::get("disable_presence")
+    motion = input::get("motion") and enabled
+    presence = input::get("presence") and enabled
+    motion_ended = state::get("motion_on") and !motion
+    presence_ended = state::get("presence_on") and !presence
+    state::set("motion_on", motion)
+    state::set("presence_on", presence)
+    detected = motion or presence
+
+    if (motion) {
+        state::set("motion_until", 0)
+    } else if (motion_ended and !state::get("blocked") and config::get("motion_timeout") > 0) {
+        state::set("motion_until", now + seconds("motion_timeout"))
+    }
+
+    if (state::get("blocked")) {
+        if (detected) {
+            state::set("block_until", 0)
+        } else if (presence_ended) {
+            state::set("blocked", false)
+            state::set("block_until", 0)
+        } else if (state::get("block_until") == 0) {
+            state::set("block_until", now + seconds("block_timeout"))
+        }
+    }
+
+    occupied = detected or state::get("motion_until") != 0
+    was_occupied = state::get("occupied")
+    state::set("occupied", occupied)
+    owner = state::get("owner")
+    if (occupied) {
+        state::set("manual_until", 0)
+    } else if (was_occupied) {
+        if (owner == 1) {
+            select(0)
+        } else if (owner == 2 and config::get("manual_timeout") > 0) {
+            state::set("manual_until", now + seconds("manual_timeout"))
+        }
+    }
+
+    // The lamps would disturb the reading, so it only counts while they are off.
+    if (detected and !output::get("any_on") and !state::get("blocked") and !state::get("last_off")) {
+        scene = math::int(math::round(config::get("presence_scene")))
+        if (scene > 0 and is_dark()) {
+            if (select(scene) and output::get("any_on")) {
+                state::set("owner", 1)
+            }
+        }
+    }
+}
+
+// Steps through off, the first scene, ..., the last scene and off again.
+fn cycle(step) {
+    current = state::get("scene")
+    position = current
+    if (position < 0 or position > 8) {
+        position = 0
+    }
+    i = 0
+    while (i < 9) {
+        position = (position + step + 9) % 9
+        if (position == 0 or scene_exists(position)) {
+            break
+        }
+        i += 1
+    }
+    if (position == 0 and current == 0) {
+        // Back where it started: there are no scenes.
+        position = 99
+    }
+    select_by_hand(position)
+}
+
+fn dim_step(up) {
+    types = circuit_types()
+    levels = read_levels(state::get("levels"))
+    step = math::int(math::round(config::get("dim_step")))
+    lowest = math::int(math::round(config::get("min_brightness")))
+    moved = false
+    i = 0
+    while (i < 8) {
+        level = array::get_at(levels, i)
+        brightness = level % 1000
+        target = brightness
+        if (level > 0 and array::get_at(types, i) >= 1) {
+            if (up) {
+                target = brightness + step
+                if (target > 100) {
+                    target = 100
+                }
+            } else if (brightness > lowest) {
+                target = brightness - step
+                if (target < lowest) {
+                    target = lowest
+                }
+            }
+        }
+        if (target != brightness) {
+            moved = true
+            array::put_at(levels, i, level - brightness + target)
+        }
+        i += 1
+    }
+    if (moved) {
+        apply(levels, -1, false)
+        taken_over()
+    }
+    return moved
+}
+
+// Lights the dimmable circuits of the first scene, or all of them when there
+// are no scenes, at the lowest brightness.
+fn light_up_for_dimming() {
+    scene = 1
+    while (scene <= 8) {
+        if (scene_exists(scene)) {
+            break
+        }
+        scene += 1
+    }
+    levels = all_on_levels()
+    if (scene <= 8) {
+        levels = scene_levels(scene)
+    }
+    types = circuit_types()
+    lowest = math::int(math::round(config::get("min_brightness")))
+    i = 0
+    while (i < 8) {
+        level = array::get_at(levels, i)
+        if (array::get_at(types, i) < 1) {
+            level = 0
+        }
+        if (level > 0) {
+            level = level - level % 1000 + lowest
+        }
+        array::put_at(levels, i, level)
+        i += 1
+    }
+    apply(levels, -1, false)
+    if (output::get("any_on")) {
+        taken_over()
+    }
+}
+
+fn start_dimming() {
+    up = state::get("dim_up")
+    if (!output::get("any_on")) {
+        light_up_for_dimming()
+        up = true
+    } else if (!dim_step(up)) {
+        // Already at the end in this direction.
+        up = !up
+        dim_step(up)
+    }
+    state::set("dimming_up", up)
+    state::set("dim_up", !up)
+    state::set("dim_at", time::uptime() + 200)
+}
+
+fn nearest(a, b) {
+    if (a == 0 or (b != 0 and b < a)) {
+        return b
+    }
+    return a
+}
+
+fn schedule() {
+    callback::clear()
+    at = nearest(state::get("pulse_until"), nearest(state::get("hold_at"), state::get("dim_at")))
+    at = nearest(at, nearest(state::get("motion_until"), nearest(state::get("manual_until"), state::get("block_until"))))
+    if (at != 0) {
+        delay = at - time::uptime()
+        if (delay < 1) {
+            delay = 1
+        }
+        callback::set(delay, "on_timer")
+    }
+}
+
+extern fn on_timer() {
+    now = time::uptime()
+    pulse_until = state::get("pulse_until")
+    if (pulse_until != 0 and now >= pulse_until) {
+        state::set("pulse_until", 0)
+        output::set("double_click", false)
+    }
+    hold_at = state::get("hold_at")
+    if (hold_at != 0 and now >= hold_at) {
+        state::set("hold_at", 0)
+        start_dimming()
+    }
+    dim_at = state::get("dim_at")
+    if (dim_at != 0 and now >= dim_at) {
+        if (dim_step(state::get("dimming_up"))) {
+            state::set("dim_at", now + 200)
+        } else {
+            state::set("dim_at", 0)
+        }
+    }
+    motion_until = state::get("motion_until")
+    if (motion_until != 0 and now >= motion_until) {
+        state::set("motion_until", 0)
+    }
+    block_until = state::get("block_until")
+    if (block_until != 0 and now >= block_until) {
+        state::set("block_until", 0)
+        state::set("blocked", false)
+    }
+    manual_until = state::get("manual_until")
+    if (manual_until != 0 and now >= manual_until) {
+        state::set("manual_until", 0)
+        select(0)
+    }
+    automate()
+    schedule()
+}
+
+fn button_pressed() {
+    now = time::uptime()
+    released_at = state::get("released_at")
+    state::set("released_at", 0)
+    if (released_at != 0 and now - released_at <= config::get("double_click_ms")) {
+        select_by_hand(0)
+        output::set("double_click", true)
+        state::set("pulse_until", now + 100)
+    } else {
+        state::set("hold_at", now + math::int(math::round(config::get("hold_ms"))))
+    }
+}
+
+fn button_released() {
+    state::set("dim_at", 0)
+    // Still waiting for the hold to begin, so it was a click.
+    if (state::get("hold_at") != 0) {
+        state::set("hold_at", 0)
+        state::set("released_at", time::uptime())
+        cycle(1)
+    }
+}
+
+// "2:3000070" sets the level of circuit 2, "2:on" brings back its last one.
+fn set_circuit(text) {
+    parts = str::split(text, ":")
+    number = str::trim(str::split_next(parts))
+    value = str::trim(str::split_next(parts))
+    if (str::split_has_next(parts) or !str::is_number(number)) {
+        return
+    }
+    index = math::int(str::number(number)) - 1
+    if (index < 0 or index > 7) {
+        return
+    }
+    if (array::get_at(circuit_types(), index) < 0) {
+        return
+    }
+    level = 0
+    if (value == "on") {
+        level = array::get_at(read_levels(state::get("last_levels")), index)
+        if (level == 0) {
+            level = 100
+        }
+    } else {
+        level = read_level(value)
+        if (level < 0) {
+            return
+        }
+        if (level % 1000 == 0) {
+            level = 0
+        }
+    }
+    levels = read_levels(state::get("levels"))
+    array::put_at(levels, index, level)
+    apply(levels, -1, false)
+    output::set(str::fmt("c{}", index + 1), level)
+    taken_over()
+}
+
+// The hub runs a block for a repeated value as well, hence the remembered ones.
+fn rising(id, value) {
+    key = str::fmt("last_{}", id)
+    last = state::get(key)
+    state::set(key, value)
+    return value and !last
+}
+
+channel = input::channel()
+
+if (channel == "restore" or channel == "config_change") {
+    scene = state::get("scene")
+    if (scene_exists(scene)) {
+        apply(scene_levels(scene), scene, true)
+    } else {
+        if (scene != 0 and scene != 99) {
+            scene = -1
+        }
+        apply(read_levels(state::get("levels")), scene, true)
+    }
+    if (channel == "restore" and state::get("owner") == 1) {
+        // The sensors have not reported yet, so the light gets the time of a motion.
+        timeout = seconds("motion_timeout")
+        if (timeout < 60000) {
+            timeout = 60000
+        }
+        state::set("occupied", true)
+        state::set("motion_until", time::uptime() + timeout)
+        schedule()
+    }
+    return
+}
+
+value = input::value()
+
+if (channel == "off") {
+    if (rising("off", value)) {
+        state::set("hold_at", 0)
+        state::set("released_at", 0)
+        select_by_hand(0)
+        schedule()
+    }
+    return
+}
+
+locked = state::get("last_off")
+
+if (channel == "button") {
+    pressed = state::get("last_button")
+    state::set("last_button", value)
+    if (!locked and value != pressed) {
+        if (value) {
+            button_pressed()
+        } else {
+            button_released()
+        }
+        schedule()
+    }
+    return
+}
+
+if (channel == "next" or channel == "prev" or channel == "on") {
+    if (rising(channel, value) and !locked) {
+        if (channel == "next") {
+            cycle(1)
+        } else if (channel == "prev") {
+            cycle(-1)
+        } else {
+            select_by_hand(99)
+        }
+        schedule()
+    }
+    return
+}
+
+if (channel == "motion" or channel == "presence" or channel == "disable_presence" or channel == "brightness") {
+    automate()
+    schedule()
+    return
+}
+
+if (locked) {
+    return
+}
+
+if (channel == "scene") {
+    select_by_hand(math::int(math::round(value)))
+    schedule()
+} else if (channel == "set") {
+    set_circuit(value)
+    schedule()
+}

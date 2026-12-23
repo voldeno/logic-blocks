@@ -43,6 +43,12 @@
       "type": "NUMBER",
       "unit": "%",
       "default": "100"
+    },
+    {
+      "id": "cmd",
+      "abbrev": "CMD",
+      "type": "NUMBER",
+      "default": "0"
     }
   ],
   "outputs": [
@@ -181,6 +187,36 @@
       "id": "sent_saturation",
       "type": "NUMBER",
       "default": "0"
+    },
+    {
+      "id": "want_power",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "want_brightness",
+      "type": "NUMBER",
+      "default": "100"
+    },
+    {
+      "id": "want_color_mode",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "want_color_temp",
+      "type": "NUMBER",
+      "default": "4000"
+    },
+    {
+      "id": "want_hue",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "want_saturation",
+      "type": "NUMBER",
+      "default": "100"
     }
   ]
 }

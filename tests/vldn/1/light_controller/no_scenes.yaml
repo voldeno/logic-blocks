@@ -1,0 +1,87 @@
+name: "next toggles all circuits without scenes"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  all_on_brightness: 60
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      next: true
+
+  - action: "set_inputs"
+    inputs:
+      next: false
+
+  - action: "assert_outputs"
+    comment: "All on"
+    expected_outputs:
+      scene: 99
+      any_on: true
+      c1: 60
+      c2: 60
+      c3: 60
+
+  - action: "set_inputs"
+    inputs:
+      next: true
+
+  - action: "set_inputs"
+    inputs:
+      next: false
+
+  - action: "assert_outputs"
+    comment: "Off"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      prev: true
+
+  - action: "set_inputs"
+    inputs:
+      prev: false
+
+  - action: "assert_outputs"
+    comment: "All on"
+    expected_outputs:
+      scene: 99
+      any_on: true
+      c1: 60
+      c2: 60
+      c3: 60
+
+  - action: "set_inputs"
+    inputs:
+      set: "1:0"
+
+  - action: "assert_outputs"
+    comment: "By hand"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 0
+      c2: 60
+      c3: 60
+
+  - action: "set_inputs"
+    inputs:
+      next: true
+
+  - action: "set_inputs"
+    inputs:
+      next: false
+
+  - action: "assert_outputs"
+    comment: "Off"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0

@@ -11,6 +11,15 @@
 //   hue         0..360 °
 //   saturation  0..100 %
 //   fault       0 none, -1 lamp unreachable, > 0 driver specific error code
+// The cmd input carries the whole state in one number, so that a light controller
+// needs a single link per lamp:
+//   cmd = brightness + 1000 * tint
+//   tint  0                                    keeps the current color
+//         1000..10000                          white, K
+//         1000000 + 1000 * hue + saturation    color
+// A brightness of 0 switches off and leaves the rest alone. A number that does
+// not decode is ignored. Whichever input changed last wins.
+//
 // The features config tells what the lamp can do, each level including the
 // previous ones:
 //   0 on/off, 1 dimmable (brightness), 2 tunable white (color_temp),
@@ -153,12 +162,66 @@ extern fn std::on_driver_update() {
     publish(power, brightness, color_mode, color_temp, hue, saturation)
 }
 
-power = input::get("power")
-brightness = clamp_int(input::get("brightness"), 1, 100)
-color_mode = input::get("color_mode")
-color_temp = clamp_int(input::get("color_temp"), 1000, 10000)
-hue = clamp_int(input::get("hue"), 0, 360)
-saturation = clamp_int(input::get("saturation"), 0, 100)
+fn apply_cmd(value) {
+    cmd = math::int(math::round(value))
+    if (cmd < 0) {
+        return false
+    }
+    brightness = cmd % 1000
+    tint = cmd / 1000
+    if (brightness > 100) {
+        return false
+    }
+    if (tint >= 1000000) {
+        hue = (tint - 1000000) / 1000
+        saturation = tint % 1000
+        if (hue > 360 or saturation > 100) {
+            return false
+        }
+        if (brightness > 0) {
+            state::set("want_color_mode", true)
+            state::set("want_hue", hue)
+            state::set("want_saturation", saturation)
+        }
+    } else if (tint > 0) {
+        if (tint < 1000 or tint > 10000) {
+            return false
+        }
+        if (brightness > 0) {
+            state::set("want_color_mode", false)
+            state::set("want_color_temp", tint)
+        }
+    }
+    if (brightness > 0) {
+        state::set("want_brightness", brightness)
+    }
+    state::set("want_power", brightness > 0)
+    return true
+}
+
+channel = input::channel()
+if (channel == "cmd") {
+    apply_cmd(input::value())
+} else if (channel == "power") {
+    state::set("want_power", input::value())
+} else if (channel == "brightness") {
+    state::set("want_brightness", clamp_int(input::value(), 1, 100))
+} else if (channel == "color_mode") {
+    state::set("want_color_mode", input::value())
+} else if (channel == "color_temp") {
+    state::set("want_color_temp", clamp_int(input::value(), 1000, 10000))
+} else if (channel == "hue") {
+    state::set("want_hue", clamp_int(input::value(), 0, 360))
+} else if (channel == "saturation") {
+    state::set("want_saturation", clamp_int(input::value(), 0, 100))
+}
+
+power = state::get("want_power")
+brightness = state::get("want_brightness")
+color_mode = state::get("want_color_mode")
+color_temp = state::get("want_color_temp")
+hue = state::get("want_hue")
+saturation = state::get("want_saturation")
 features = config::get("features")
 if (features < 1) {
     brightness = -1

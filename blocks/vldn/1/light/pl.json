@@ -30,6 +30,11 @@
       "id": "saturation",
       "name": "Nasycenie",
       "description": "Żądane nasycenie w trybie koloru, od 0 do 100 %"
+    },
+    {
+      "id": "cmd",
+      "name": "Polecenie",
+      "description": "Cały stan lampy w jednej liczbie, zwykle z bloku sterownika oświetlenia: jasność + 1000 × barwa. Zwykła liczba od 0 do 100 to jasność. Barwa: 1000 - 10000 to biel w kelwinach, 1000000 + 1000 × odcień + nasycenie to kolor. Błędna liczba jest ignorowana."
     }
   ],
   "outputs": [
@@ -151,6 +156,36 @@
       "id": "sent_saturation",
       "name": "Wysłane nasycenie",
       "description": "Ostatnie nasycenie przyjęte przez lampę"
+    },
+    {
+      "id": "want_power",
+      "name": "Żądane zasilanie",
+      "description": "Stan zasilania z ostatniej zmiany na wejściach"
+    },
+    {
+      "id": "want_brightness",
+      "name": "Żądana jasność",
+      "description": "Jasność z ostatniej zmiany na wejściach"
+    },
+    {
+      "id": "want_color_mode",
+      "name": "Żądany tryb koloru",
+      "description": "Tryb koloru z ostatniej zmiany na wejściach"
+    },
+    {
+      "id": "want_color_temp",
+      "name": "Żądana temperatura barwowa",
+      "description": "Temperatura barwowa z ostatniej zmiany na wejściach"
+    },
+    {
+      "id": "want_hue",
+      "name": "Żądany odcień",
+      "description": "Odcień z ostatniej zmiany na wejściach"
+    },
+    {
+      "id": "want_saturation",
+      "name": "Żądane nasycenie",
+      "description": "Nasycenie z ostatniej zmiany na wejściach"
     }
   ]
 }

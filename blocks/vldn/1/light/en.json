@@ -30,6 +30,11 @@
       "id": "saturation",
       "name": "Saturation",
       "description": "Requested saturation in color mode, 0 to 100 %"
+    },
+    {
+      "id": "cmd",
+      "name": "Command",
+      "description": "The whole lamp state in one number, usually from a light controller block: brightness + 1000 × tint. A plain number from 0 to 100 is the brightness. Tint: 1000 - 10000 is white in kelvins, 1000000 + 1000 × hue + saturation is a color. A number that does not decode is ignored."
     }
   ],
   "outputs": [
@@ -151,6 +156,36 @@
       "id": "sent_saturation",
       "name": "Sent saturation",
       "description": "Last saturation accepted by the lamp"
+    },
+    {
+      "id": "want_power",
+      "name": "Requested power",
+      "description": "Power from the last change on the inputs"
+    },
+    {
+      "id": "want_brightness",
+      "name": "Requested brightness",
+      "description": "Brightness from the last change on the inputs"
+    },
+    {
+      "id": "want_color_mode",
+      "name": "Requested color mode",
+      "description": "Color mode from the last change on the inputs"
+    },
+    {
+      "id": "want_color_temp",
+      "name": "Requested color temperature",
+      "description": "Color temperature from the last change on the inputs"
+    },
+    {
+      "id": "want_hue",
+      "name": "Requested hue",
+      "description": "Hue from the last change on the inputs"
+    },
+    {
+      "id": "want_saturation",
+      "name": "Requested saturation",
+      "description": "Saturation from the last change on the inputs"
     }
   ]
 }

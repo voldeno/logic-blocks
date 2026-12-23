@@ -1,0 +1,64 @@
+name: "a locked controller is not lit by the sensors"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  motion_timeout: 0.3
+  block_timeout: 0.3
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      off: true
+
+  - action: "set_inputs"
+    inputs:
+      presence: true
+
+  - action: "set_inputs"
+    inputs:
+      motion: true
+
+  - action: "assert_outputs"
+    comment: "Locked"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      off: false
+
+  - action: "assert_outputs"
+    comment: "Unlocking lights nothing"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      motion: false
+
+  - action: "set_inputs"
+    inputs:
+      presence: false
+
+  - action: "set_inputs"
+    inputs:
+      presence: true
+
+  - action: "assert_outputs"
+    comment: "Works after coming back"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070

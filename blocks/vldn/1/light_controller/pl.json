@@ -1,0 +1,326 @@
+{
+  "description": "Steruje oświetleniem pomieszczenia: maksymalnie 8 obwodów i 8 scen. Połącz wyjścia C1 - C8 z wejściami CMD bloków światła. Klik przycisku przełącza sceny, dwuklik wyłącza światło, a przytrzymanie ściemnia lub rozjaśnia.",
+  "inputs": [
+    {
+      "id": "button",
+      "name": "Przycisk",
+      "description": "Stan przycisku, wysoki gdy jest wciśnięty. Połącz z wyjściem ON bloku przełącznika, nie z C, bo inaczej przytrzymanie nie zadziała. Klik: następna scena, a po ostatniej wyłączenie. Dwuklik: wyłączenie. Przytrzymanie: ściemnianie lub rozjaśnianie."
+    },
+    {
+      "id": "next",
+      "name": "Następna scena",
+      "description": "Impuls wybiera następną scenę, a po ostatniej wyłącza światło"
+    },
+    {
+      "id": "prev",
+      "name": "Poprzednia scena",
+      "description": "Impuls wybiera poprzednią scenę, a przed pierwszą wyłącza światło"
+    },
+    {
+      "id": "scene",
+      "name": "Scena",
+      "description": "Wybiera scenę o podanym numerze: 0 - wyłącz, 1 - 8 - scena, 99 - włącz wszystko. Pozostałe numery są ignorowane."
+    },
+    {
+      "id": "on",
+      "name": "Włącz wszystko",
+      "description": "Impuls włącza wszystkie obwody"
+    },
+    {
+      "id": "off",
+      "name": "Wyłącz / zablokuj",
+      "description": "Impuls wyłącza światło. Dopóki stan jest wysoki, pozostałe wejścia są ignorowane."
+    },
+    {
+      "id": "set",
+      "name": "Ustaw obwód",
+      "description": "Zmienia jeden obwód, np. 2:70 - jasność 70 %, 2:0 - wyłącz, 2:on - ostatnia jasność"
+    },
+    {
+      "id": "motion",
+      "name": "Ruch",
+      "description": "Stan wysoki, gdy czujnik wykrywa ruch. Włącza scenę obecności, a po zaniku ruchu światło świeci jeszcze przez czas podtrzymania."
+    },
+    {
+      "id": "presence",
+      "name": "Obecność",
+      "description": "Stan wysoki, dopóki ktoś jest w pomieszczeniu. Włącza scenę obecności, a po zaniku obecności światło gaśnie od razu."
+    },
+    {
+      "id": "disable_presence",
+      "name": "Wyłącz automatykę",
+      "description": "Dopóki stan jest wysoki, ruch i obecność są ignorowane"
+    },
+    {
+      "id": "brightness",
+      "name": "Zmierzona jasność",
+      "description": "Jasność w pomieszczeniu w lx. Powyżej progu ruch i obecność nie włączają światła. Bez czujnika zostaw niepodłączone."
+    }
+  ],
+  "outputs": [
+    {
+      "id": "scene",
+      "name": "Aktywna scena",
+      "description": "0 - wyłączone, 1 - 8 - scena, 99 - wszystko włączone, -1 - ustawienie ręczne"
+    },
+    {
+      "id": "any_on",
+      "name": "Światło włączone",
+      "description": "Stan wysoki, gdy świeci co najmniej jeden obwód"
+    },
+    {
+      "id": "double_click",
+      "name": "Dwuklik",
+      "description": "Impuls po dwukliku przycisku, np. do wyłączenia światła w całym domu"
+    },
+    {
+      "id": "c1",
+      "name": "Obwód 1",
+      "description": "Poziom obwodu 1: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    },
+    {
+      "id": "c2",
+      "name": "Obwód 2",
+      "description": "Poziom obwodu 2: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    },
+    {
+      "id": "c3",
+      "name": "Obwód 3",
+      "description": "Poziom obwodu 3: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    },
+    {
+      "id": "c4",
+      "name": "Obwód 4",
+      "description": "Poziom obwodu 4: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    },
+    {
+      "id": "c5",
+      "name": "Obwód 5",
+      "description": "Poziom obwodu 5: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    },
+    {
+      "id": "c6",
+      "name": "Obwód 6",
+      "description": "Poziom obwodu 6: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    },
+    {
+      "id": "c7",
+      "name": "Obwód 7",
+      "description": "Poziom obwodu 7: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    },
+    {
+      "id": "c8",
+      "name": "Obwód 8",
+      "description": "Poziom obwodu 8: jasność + 1000 × barwa. Połącz z wejściem CMD bloku światła."
+    }
+  ],
+  "config": [
+    {
+      "id": "circuits",
+      "name": "Obwody",
+      "description": "Lista obwodów: nazwa|typ, rozdzielone średnikiem. Typ: 0 - włącz/wyłącz, 1 - ściemniany, 2 - regulowana biel, 3 - kolor. Pusta pozycja to nieużywany obwód."
+    },
+    {
+      "id": "scene_1",
+      "name": "Scena 1",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "scene_2",
+      "name": "Scena 2",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "scene_3",
+      "name": "Scena 3",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "scene_4",
+      "name": "Scena 4",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "scene_5",
+      "name": "Scena 5",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "scene_6",
+      "name": "Scena 6",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "scene_7",
+      "name": "Scena 7",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "scene_8",
+      "name": "Scena 8",
+      "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
+    },
+    {
+      "id": "double_click_ms",
+      "name": "Czas dwukliku",
+      "description": "Najdłuższa przerwa między klikami dwukliku"
+    },
+    {
+      "id": "hold_ms",
+      "name": "Czas przytrzymania",
+      "description": "Po tym czasie wciśnięty przycisk zaczyna ściemniać"
+    },
+    {
+      "id": "dim_step",
+      "name": "Krok ściemniania",
+      "description": "Zmiana jasności co 200 ms podczas przytrzymania przycisku"
+    },
+    {
+      "id": "min_brightness",
+      "name": "Najniższa jasność",
+      "description": "Dolna granica ściemniania przyciskiem"
+    },
+    {
+      "id": "all_on_brightness",
+      "name": "Jasność wszystkich",
+      "description": "Jasność obwodów po włączeniu wszystkich"
+    },
+    {
+      "id": "presence_scene",
+      "name": "Scena obecności",
+      "description": "Numer sceny włączanej przez ruch lub obecność, 0 - żadna"
+    },
+    {
+      "id": "brightness_threshold",
+      "name": "Próg jasności",
+      "description": "Ruch i obecność włączają światło tylko do tej jasności"
+    },
+    {
+      "id": "motion_timeout",
+      "name": "Podtrzymanie po ruchu",
+      "description": "Jak długo światło świeci po zaniku ruchu, 0 - gaśnie od razu"
+    },
+    {
+      "id": "manual_timeout",
+      "name": "Gaszenie światła ręcznego",
+      "description": "Po jakim czasie od opuszczenia pomieszczenia gaśnie światło włączone ręcznie, 0 - nigdy"
+    },
+    {
+      "id": "block_timeout",
+      "name": "Blokada po wyłączeniu",
+      "description": "Po ręcznym wyłączeniu automatyka wraca, gdy tak długo nie ma ruchu"
+    }
+  ],
+  "state": [
+    {
+      "id": "scene",
+      "name": "Aktywna scena",
+      "description": "Numer aktywnej sceny"
+    },
+    {
+      "id": "levels",
+      "name": "Poziomy",
+      "description": "Bieżące poziomy obwodów"
+    },
+    {
+      "id": "last_levels",
+      "name": "Ostatnie poziomy",
+      "description": "Ostatnie niezerowe poziomy obwodów"
+    },
+    {
+      "id": "last_button",
+      "name": "Ostatni stan przycisku",
+      "description": "Poprzedni stan wejścia przycisku"
+    },
+    {
+      "id": "last_next",
+      "name": "Ostatni stan następnej sceny",
+      "description": "Poprzedni stan wejścia następnej sceny"
+    },
+    {
+      "id": "last_prev",
+      "name": "Ostatni stan poprzedniej sceny",
+      "description": "Poprzedni stan wejścia poprzedniej sceny"
+    },
+    {
+      "id": "last_on",
+      "name": "Ostatni stan włączenia",
+      "description": "Poprzedni stan wejścia włączającego wszystko"
+    },
+    {
+      "id": "last_off",
+      "name": "Ostatni stan wyłączenia",
+      "description": "Poprzedni stan wejścia wyłączającego, wysoki blokuje blok"
+    },
+    {
+      "id": "released_at",
+      "name": "Czas puszczenia",
+      "description": "Czas ostatniego kliku"
+    },
+    {
+      "id": "hold_at",
+      "name": "Początek przytrzymania",
+      "description": "Czas, w którym zacznie się ściemnianie"
+    },
+    {
+      "id": "dim_at",
+      "name": "Następny krok ściemniania",
+      "description": "Czas następnego kroku ściemniania"
+    },
+    {
+      "id": "dim_up",
+      "name": "Następny kierunek",
+      "description": "Kierunek następnego ściemniania, wysoki gdy rozjaśnia"
+    },
+    {
+      "id": "dimming_up",
+      "name": "Bieżący kierunek",
+      "description": "Kierunek trwającego ściemniania, wysoki gdy rozjaśnia"
+    },
+    {
+      "id": "pulse_until",
+      "name": "Koniec impulsu",
+      "description": "Czas zakończenia impulsu dwukliku"
+    },
+    {
+      "id": "owner",
+      "name": "Kto włączył światło",
+      "description": "0 - zgaszone, 1 - automatyka, 2 - ręcznie"
+    },
+    {
+      "id": "motion_on",
+      "name": "Wykryty ruch",
+      "description": "Ostatni uwzględniony stan ruchu"
+    },
+    {
+      "id": "presence_on",
+      "name": "Wykryta obecność",
+      "description": "Ostatni uwzględniony stan obecności"
+    },
+    {
+      "id": "occupied",
+      "name": "Pomieszczenie zajęte",
+      "description": "Stan wysoki podczas ruchu, obecności i podtrzymania"
+    },
+    {
+      "id": "blocked",
+      "name": "Automatyka zablokowana",
+      "description": "Stan wysoki po ręcznym wyłączeniu światła"
+    },
+    {
+      "id": "motion_until",
+      "name": "Koniec podtrzymania",
+      "description": "Czas zakończenia podtrzymania po ruchu"
+    },
+    {
+      "id": "manual_until",
+      "name": "Gaszenie światła ręcznego",
+      "description": "Czas zgaszenia światła włączonego ręcznie"
+    },
+    {
+      "id": "block_until",
+      "name": "Koniec blokady",
+      "description": "Czas zakończenia blokady automatyki"
+    }
+  ]
+}

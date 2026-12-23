@@ -1,0 +1,103 @@
+name: "several timers at once"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  motion_timeout: 0.3
+  block_timeout: 0.3
+  hold_ms: 150
+  dim_step: 10
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      motion: true
+
+  - action: "set_inputs"
+    inputs:
+      motion: false
+
+  - action: "set_inputs"
+    inputs:
+      button: true
+
+  - action: "wait"
+    duration_ms: 250
+
+  - action: "set_inputs"
+    inputs:
+      button: false
+
+  - action: "assert_outputs"
+    comment: "Dimmed by hand during the hold"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 70
+      c2: 100
+      c3: 3000060
+
+  - action: "wait"
+    duration_ms: 500
+
+  - action: "assert_outputs"
+    comment: "So it stays on"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 70
+      c2: 100
+      c3: 3000060
+
+  - action: "set_inputs"
+    inputs:
+      button: true
+
+  - action: "set_inputs"
+    inputs:
+      button: false
+
+  - action: "set_inputs"
+    inputs:
+      button: true
+
+  - action: "assert_outputs"
+    comment: "Double click"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+      double_click: true
+
+  - action: "set_inputs"
+    inputs:
+      button: false
+
+  - action: "wait"
+    duration_ms: 200
+
+  - action: "assert_outputs"
+    comment: "The pulse ends during the block"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+      double_click: false
+
+  - action: "set_inputs"
+    inputs:
+      motion: true
+
+  - action: "assert_outputs"
+    comment: "Blocked"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0

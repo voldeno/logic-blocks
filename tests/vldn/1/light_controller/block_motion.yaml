@@ -1,0 +1,95 @@
+name: "motion keeps the block going"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  motion_timeout: 0.3
+  block_timeout: 0.3
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      motion: true
+
+  - action: "set_inputs"
+    inputs:
+      scene: 0
+
+  - action: "assert_outputs"
+    comment: "Off"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      motion: false
+
+  - action: "wait"
+    duration_ms: 200
+
+  - action: "set_inputs"
+    inputs:
+      motion: true
+
+  - action: "assert_outputs"
+    comment: "Blocked"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      motion: false
+
+  - action: "wait"
+    duration_ms: 200
+
+  - action: "set_inputs"
+    inputs:
+      motion: true
+
+  - action: "assert_outputs"
+    comment: "The motion started the time anew"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      motion: false
+
+  - action: "wait"
+    duration_ms: 450
+
+  - action: "assert_outputs"
+    comment: "Nobody there, nothing lights"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      motion: true
+
+  - action: "assert_outputs"
+    comment: "Works again"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070

@@ -1,0 +1,460 @@
+{
+  "name": "Light controller",
+  "group": "process",
+  "widget": true,
+  "inputs": [
+    {
+      "id": "button",
+      "abbrev": "B",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "next",
+      "abbrev": "N",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "prev",
+      "abbrev": "PV",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "scene",
+      "abbrev": "SC",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "on",
+      "abbrev": "ON",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "off",
+      "abbrev": "OFF",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "set",
+      "abbrev": "SET",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "motion",
+      "abbrev": "MO",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "presence",
+      "abbrev": "PR",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "disable_presence",
+      "abbrev": "DP",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "brightness",
+      "abbrev": "BR",
+      "type": "NUMBER",
+      "unit": "lx",
+      "default": "-1"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "scene",
+      "abbrev": "SC",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "any_on",
+      "abbrev": "ON",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "double_click",
+      "abbrev": "DC",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "c1",
+      "abbrev": "C1",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "c2",
+      "abbrev": "C2",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "c3",
+      "abbrev": "C3",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "c4",
+      "abbrev": "C4",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "c5",
+      "abbrev": "C5",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "c6",
+      "abbrev": "C6",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "c7",
+      "abbrev": "C7",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "c8",
+      "abbrev": "C8",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ],
+  "config": [
+    {
+      "id": "circuits",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_1",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_2",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_3",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_4",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_5",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_6",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_7",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "scene_8",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "double_click_ms",
+      "type": "NUMBER",
+      "unit": "ms",
+      "default": "350",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "hold_ms",
+      "type": "NUMBER",
+      "unit": "ms",
+      "default": "500",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "dim_step",
+      "type": "NUMBER",
+      "unit": "%",
+      "default": "5",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "min_brightness",
+      "type": "NUMBER",
+      "unit": "%",
+      "default": "1",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "all_on_brightness",
+      "type": "NUMBER",
+      "unit": "%",
+      "default": "100",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 100
+          }
+        ]
+      }
+    },
+    {
+      "id": "presence_scene",
+      "type": "NUMBER",
+      "default": "1",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          },
+          {
+            "type": "lte",
+            "value": 99
+          }
+        ]
+      }
+    },
+    {
+      "id": "brightness_threshold",
+      "type": "NUMBER",
+      "unit": "lx",
+      "default": "30",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "motion_timeout",
+      "type": "NUMBER",
+      "unit": "s",
+      "default": "900",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "manual_timeout",
+      "type": "NUMBER",
+      "unit": "s",
+      "default": "0",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          }
+        ]
+      }
+    },
+    {
+      "id": "block_timeout",
+      "type": "NUMBER",
+      "unit": "s",
+      "default": "300",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          }
+        ]
+      }
+    }
+  ],
+  "state": [
+    {
+      "id": "scene",
+      "type": "NUMBER",
+      "default": "0",
+      "persistent": true
+    },
+    {
+      "id": "levels",
+      "type": "STRING",
+      "default": "",
+      "persistent": true
+    },
+    {
+      "id": "last_levels",
+      "type": "STRING",
+      "default": "",
+      "persistent": true
+    },
+    {
+      "id": "last_button",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "last_next",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "last_prev",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "last_on",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "last_off",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "released_at",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "hold_at",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "dim_at",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "dim_up",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "dimming_up",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "pulse_until",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "owner",
+      "type": "NUMBER",
+      "default": "0",
+      "persistent": true
+    },
+    {
+      "id": "motion_on",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "presence_on",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "occupied",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "blocked",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "motion_until",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "manual_until",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "block_until",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ]
+}

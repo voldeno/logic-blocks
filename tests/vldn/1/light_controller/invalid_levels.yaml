@@ -1,0 +1,34 @@
+name: "invalid levels in a scene are off"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Bad|abc;101; 50 "
+  scene_3: "Film|15;0;1240100030"
+  scene_2: "Empty"
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      scene: 1
+
+  - action: "assert_outputs"
+    comment: "Only the valid one"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 0
+      c2: 0
+      c3: 50
+
+  - action: "set_inputs"
+    inputs:
+      scene: 2
+
+  - action: "assert_outputs"
+    comment: "A scene without levels is all off"
+    expected_outputs:
+      scene: 2
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0

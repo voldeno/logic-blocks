@@ -1,0 +1,67 @@
+name: "after a restart the automatic light is not left on"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  motion_timeout: 60
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      presence: true
+
+  - action: "assert_outputs"
+    comment: "Lit"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070
+
+  - action: "restart"
+    comment: "The hub restarts"
+
+  - action: "assert_outputs"
+    comment: "Still on"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070
+
+  - action: "set_inputs"
+    inputs:
+      presence: true
+
+  - action: "set_inputs"
+    inputs:
+      presence: false
+
+  - action: "assert_outputs"
+    comment: "Waits for the motion time"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070
+
+  - action: "set_inputs"
+    inputs:
+      disable_presence: true
+
+  - action: "set_inputs"
+    inputs:
+      scene: 0
+
+  - action: "assert_outputs"
+    comment: "Off"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0

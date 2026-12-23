@@ -1,0 +1,26 @@
+name: "on lights all used circuits"
+
+config:
+  circuits: "Ceiling|1;;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  all_on_brightness: 60
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      on: true
+
+  - action: "set_inputs"
+    inputs:
+      on: false
+
+  - action: "assert_outputs"
+    comment: "All on, unused circuits stay off"
+    expected_outputs:
+      scene: 99
+      any_on: true
+      c1: 60
+      c2: 0
+      c3: 60
+      c4: 0

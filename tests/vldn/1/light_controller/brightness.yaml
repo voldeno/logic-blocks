@@ -1,0 +1,79 @@
+name: "only a dark room is lit"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  motion_timeout: 0.3
+  block_timeout: 0.3
+  brightness_threshold: 30
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      brightness: 80
+
+  - action: "set_inputs"
+    inputs:
+      presence: true
+
+  - action: "assert_outputs"
+    comment: "Bright enough"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      brightness: 31
+
+  - action: "assert_outputs"
+    comment: "Still"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      brightness: 30.0
+
+  - action: "assert_outputs"
+    comment: "Dusk during the presence"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070
+
+  - action: "set_inputs"
+    inputs:
+      brightness: 500
+
+  - action: "assert_outputs"
+    comment: "The lamps do not count"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070
+
+  - action: "set_inputs"
+    inputs:
+      presence: false
+
+  - action: "assert_outputs"
+    comment: "Off"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0

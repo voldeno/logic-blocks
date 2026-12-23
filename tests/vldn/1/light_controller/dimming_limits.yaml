@@ -1,0 +1,90 @@
+name: "dimming stops at the limits"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  hold_ms: 200
+  dim_step: 10
+  min_brightness: 5
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      scene: 3
+
+  - action: "set_inputs"
+    inputs:
+      button: true
+
+  - action: "wait"
+    duration_ms: 900
+
+  - action: "assert_outputs"
+    comment: "Lowest brightness, the color stays"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 5
+      c2: 0
+      c3: 1240100005
+
+  - action: "set_inputs"
+    inputs:
+      button: false
+
+  - action: "set_inputs"
+    inputs:
+      scene: 1
+
+  - action: "set_inputs"
+    inputs:
+      set: "1:5"
+
+  - action: "set_inputs"
+    inputs:
+      set: "3:3000005"
+
+  - action: "set_inputs"
+    inputs:
+      button: true
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "assert_outputs"
+    comment: "Already at the lowest, so up"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 15
+      c2: 100
+      c3: 3000015
+
+  - action: "set_inputs"
+    inputs:
+      button: false
+
+  - action: "set_inputs"
+    inputs:
+      scene: 99
+
+  - action: "set_inputs"
+    inputs:
+      button: true
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "assert_outputs"
+    comment: "Down from full"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 90
+      c2: 100
+      c3: 90
+
+  - action: "set_inputs"
+    inputs:
+      button: false
