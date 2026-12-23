@@ -1,20 +1,20 @@
-name: "holding while off brightens the first scene"
+name: "dimming while off brightens the first scene"
 
 config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  hold_ms: 200
   dim_step: 10
   min_brightness: 5
 
 steps:
   - action: "set_inputs"
     inputs:
-      button: true
+      dim: true
 
-  - action: "wait"
-    duration_ms: 300
+  - action: "set_inputs"
+    inputs:
+      dim: false
 
   - action: "assert_outputs"
     comment: "Dimmable circuits at the lowest brightness"
@@ -25,8 +25,13 @@ steps:
       c2: 0
       c3: 3000005
 
-  - action: "wait"
-    duration_ms: 200
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
 
   - action: "assert_outputs"
     comment: "Brighter"
@@ -37,6 +42,22 @@ steps:
       c2: 0
       c3: 3000015
 
+  - action: "wait"
+    duration_ms: 1600
+
   - action: "set_inputs"
     inputs:
-      button: false
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "assert_outputs"
+    comment: "Then down"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 5
+      c2: 0
+      c3: 3000005

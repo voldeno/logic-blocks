@@ -1,15 +1,10 @@
 {
-  "description": "Steruje oświetleniem pomieszczenia: maksymalnie 8 obwodów i 8 scen. Połącz wyjścia C1 - C8 z wejściami CMD bloków światła. Klik przycisku przełącza sceny, dwuklik wyłącza światło, a przytrzymanie ściemnia lub rozjaśnia.",
+  "description": "Steruje oświetleniem pomieszczenia: maksymalnie 8 obwodów i 8 scen. Połącz wyjścia C1 - C8 z wejściami CMD bloków światła. Sceny przełączają impulsy, a wejście ściemniania zmienia jasność świecących obwodów.",
   "inputs": [
-    {
-      "id": "button",
-      "name": "Przycisk",
-      "description": "Stan przycisku, wysoki gdy jest wciśnięty. Połącz z wyjściem ON bloku przełącznika, nie z C, bo inaczej przytrzymanie nie zadziała. Klik: następna scena, a po ostatniej wyłączenie. Dwuklik: wyłączenie. Przytrzymanie: ściemnianie lub rozjaśnianie."
-    },
     {
       "id": "next",
       "name": "Następna scena",
-      "description": "Impuls wybiera następną scenę, a po ostatniej wyłącza światło"
+      "description": "Impuls wybiera następną scenę, a po ostatniej wyłącza światło. Dla przycisku połącz z wyjściem C bloku przełącznika."
     },
     {
       "id": "prev",
@@ -30,6 +25,11 @@
       "id": "off",
       "name": "Wyłącz / zablokuj",
       "description": "Impuls wyłącza światło. Dopóki stan jest wysoki, pozostałe wejścia są ignorowane."
+    },
+    {
+      "id": "dim",
+      "name": "Ściemnianie",
+      "description": "Każdy impuls to jeden krok jasności, a stan wysoki ściemnia dalej. Po przerwie dłuższej niż 1,5 s kierunek się odwraca. Dla przycisku połącz z wyjściem H bloku przełącznika."
     },
     {
       "id": "set",
@@ -67,11 +67,6 @@
       "id": "any_on",
       "name": "Światło włączone",
       "description": "Stan wysoki, gdy świeci co najmniej jeden obwód"
-    },
-    {
-      "id": "double_click",
-      "name": "Dwuklik",
-      "description": "Impuls po dwukliku przycisku, np. do wyłączenia światła w całym domu"
     },
     {
       "id": "c1",
@@ -161,24 +156,14 @@
       "description": "Nazwa i poziomy obwodów: nazwa|poziom;poziom;... Pusta wartość oznacza brak sceny."
     },
     {
-      "id": "double_click_ms",
-      "name": "Czas dwukliku",
-      "description": "Najdłuższa przerwa między klikami dwukliku"
-    },
-    {
-      "id": "hold_ms",
-      "name": "Czas przytrzymania",
-      "description": "Po tym czasie wciśnięty przycisk zaczyna ściemniać"
-    },
-    {
       "id": "dim_step",
       "name": "Krok ściemniania",
-      "description": "Zmiana jasności co 200 ms podczas przytrzymania przycisku"
+      "description": "Zmiana jasności na każdy impuls ściemniania i co 200 ms przy stanie wysokim"
     },
     {
       "id": "min_brightness",
       "name": "Najniższa jasność",
-      "description": "Dolna granica ściemniania przyciskiem"
+      "description": "Dolna granica ściemniania"
     },
     {
       "id": "all_on_brightness",
@@ -228,11 +213,6 @@
       "description": "Ostatnie niezerowe poziomy obwodów"
     },
     {
-      "id": "last_button",
-      "name": "Ostatni stan przycisku",
-      "description": "Poprzedni stan wejścia przycisku"
-    },
-    {
       "id": "last_next",
       "name": "Ostatni stan następnej sceny",
       "description": "Poprzedni stan wejścia następnej sceny"
@@ -253,19 +233,19 @@
       "description": "Poprzedni stan wejścia wyłączającego, wysoki blokuje blok"
     },
     {
-      "id": "released_at",
-      "name": "Czas puszczenia",
-      "description": "Czas ostatniego kliku"
-    },
-    {
-      "id": "hold_at",
-      "name": "Początek przytrzymania",
-      "description": "Czas, w którym zacznie się ściemnianie"
+      "id": "last_dim",
+      "name": "Ostatni stan ściemniania",
+      "description": "Poprzedni stan wejścia ściemniania"
     },
     {
       "id": "dim_at",
       "name": "Następny krok ściemniania",
       "description": "Czas następnego kroku ściemniania"
+    },
+    {
+      "id": "dim_ended_at",
+      "name": "Koniec ściemniania",
+      "description": "Czas zakończenia ostatniego impulsu ściemniania"
     },
     {
       "id": "dim_up",
@@ -276,11 +256,6 @@
       "id": "dimming_up",
       "name": "Bieżący kierunek",
       "description": "Kierunek trwającego ściemniania, wysoki gdy rozjaśnia"
-    },
-    {
-      "id": "pulse_until",
-      "name": "Koniec impulsu",
-      "description": "Czas zakończenia impulsu dwukliku"
     },
     {
       "id": "owner",

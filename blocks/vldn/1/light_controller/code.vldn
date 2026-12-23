@@ -1,7 +1,8 @@
 // Light controller.
 //
 // Drives up to 8 light circuits of a room, usually light blocks linked to
-// their cmd input, and recalls scenes from a wall button, logic or the app.
+// their cmd input, and recalls scenes. It takes commands and knows nothing about
+// where they come from: a wall button, a schedule, a remote or the app.
 //
 // Level of a circuit, the number on c1..c8 and in the scenes:
 //   level = brightness + 1000 * tint
@@ -22,6 +23,10 @@
 // motion_timeout after the motion. A sensor lights a dark room and the light
 // goes off with the end of the occupancy, unless somebody took it over by hand
 // (owner). Switching off by hand blocks the automation until the room is empty.
+//
+// Dimming: a rising edge of dim is one step and a high state goes on stepping, so
+// it takes both the pulses a switch repeats while held and a steady signal. A
+// pause longer than 1.5 s ends the move and the next one goes the other way.
 //
 // A block has a single timer, so every pending action keeps its own deadline in
 // the state (0 when idle) and the timer is always set to the nearest one.
@@ -168,6 +173,7 @@ fn select(scene) {
         return false
     }
     state::set("dim_at", 0)
+    state::set("dim_ended_at", 0)
     state::set("dim_up", false)
     return true
 }
@@ -356,18 +362,25 @@ fn light_up_for_dimming() {
 }
 
 fn start_dimming() {
-    up = state::get("dim_up")
+    now = time::uptime()
+    ended_at = state::get("dim_ended_at")
     if (!output::get("any_on")) {
         light_up_for_dimming()
-        up = true
-    } else if (!dim_step(up)) {
-        // Already at the end in this direction.
-        up = !up
-        dim_step(up)
+        state::set("dimming_up", true)
+        state::set("dim_up", false)
+    } else if (ended_at != 0 and now - ended_at <= 1500) {
+        dim_step(state::get("dimming_up"))
+    } else {
+        up = state::get("dim_up")
+        if (!dim_step(up)) {
+            // Already at the end in this direction.
+            up = !up
+            dim_step(up)
+        }
+        state::set("dimming_up", up)
+        state::set("dim_up", !up)
     }
-    state::set("dimming_up", up)
-    state::set("dim_up", !up)
-    state::set("dim_at", time::uptime() + 200)
+    state::set("dim_at", now + 200)
 }
 
 fn nearest(a, b) {
@@ -379,8 +392,8 @@ fn nearest(a, b) {
 
 fn schedule() {
     callback::clear()
-    at = nearest(state::get("pulse_until"), nearest(state::get("hold_at"), state::get("dim_at")))
-    at = nearest(at, nearest(state::get("motion_until"), nearest(state::get("manual_until"), state::get("block_until"))))
+    at = nearest(state::get("dim_at"), state::get("motion_until"))
+    at = nearest(at, nearest(state::get("manual_until"), state::get("block_until")))
     if (at != 0) {
         delay = at - time::uptime()
         if (delay < 1) {
@@ -392,16 +405,6 @@ fn schedule() {
 
 extern fn on_timer() {
     now = time::uptime()
-    pulse_until = state::get("pulse_until")
-    if (pulse_until != 0 and now >= pulse_until) {
-        state::set("pulse_until", 0)
-        output::set("double_click", false)
-    }
-    hold_at = state::get("hold_at")
-    if (hold_at != 0 and now >= hold_at) {
-        state::set("hold_at", 0)
-        start_dimming()
-    }
     dim_at = state::get("dim_at")
     if (dim_at != 0 and now >= dim_at) {
         if (dim_step(state::get("dimming_up"))) {
@@ -426,29 +429,6 @@ extern fn on_timer() {
     }
     automate()
     schedule()
-}
-
-fn button_pressed() {
-    now = time::uptime()
-    released_at = state::get("released_at")
-    state::set("released_at", 0)
-    if (released_at != 0 and now - released_at <= config::get("double_click_ms")) {
-        select_by_hand(0)
-        output::set("double_click", true)
-        state::set("pulse_until", now + 100)
-    } else {
-        state::set("hold_at", now + math::int(math::round(config::get("hold_ms"))))
-    }
-}
-
-fn button_released() {
-    state::set("dim_at", 0)
-    // Still waiting for the hold to begin, so it was a click.
-    if (state::get("hold_at") != 0) {
-        state::set("hold_at", 0)
-        state::set("released_at", time::uptime())
-        cycle(1)
-    }
 }
 
 // "2:3000070" sets the level of circuit 2, "2:on" brings back its last one.
@@ -525,8 +505,6 @@ value = input::value()
 
 if (channel == "off") {
     if (rising("off", value)) {
-        state::set("hold_at", 0)
-        state::set("released_at", 0)
         select_by_hand(0)
         schedule()
     }
@@ -535,15 +513,17 @@ if (channel == "off") {
 
 locked = state::get("last_off")
 
-if (channel == "button") {
-    pressed = state::get("last_button")
-    state::set("last_button", value)
-    if (!locked and value != pressed) {
-        if (value) {
-            button_pressed()
-        } else {
-            button_released()
+if (channel == "dim") {
+    was_high = state::get("last_dim")
+    state::set("last_dim", value)
+    if (value and !was_high) {
+        if (!locked) {
+            start_dimming()
+            schedule()
         }
+    } else if (was_high and !value) {
+        state::set("dim_at", 0)
+        state::set("dim_ended_at", time::uptime())
         schedule()
     }
     return

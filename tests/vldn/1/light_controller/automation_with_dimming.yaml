@@ -1,12 +1,11 @@
-name: "several timers at once"
+name: "dimming takes the light over from the automation"
 
 config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
   motion_timeout: 0.3
-  block_timeout: 0.3
-  hold_ms: 150
+  block_timeout: 5
   dim_step: 10
 
 steps:
@@ -20,14 +19,11 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: true
-
-  - action: "wait"
-    duration_ms: 250
+      dim: true
 
   - action: "set_inputs"
     inputs:
-      button: false
+      dim: false
 
   - action: "assert_outputs"
     comment: "Dimmed by hand during the hold"
@@ -52,42 +48,27 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: true
+      dim: true
 
   - action: "set_inputs"
     inputs:
-      button: false
-
-  - action: "set_inputs"
-    inputs:
-      button: true
-
-  - action: "assert_outputs"
-    comment: "Double click"
-    expected_outputs:
       scene: 0
-      any_on: false
-      c1: 0
-      c2: 0
-      c3: 0
-      double_click: true
-
-  - action: "set_inputs"
-    inputs:
-      button: false
 
   - action: "wait"
-    duration_ms: 200
+    duration_ms: 300
 
   - action: "assert_outputs"
-    comment: "The pulse ends during the block"
+    comment: "Switching off stops the dimming"
     expected_outputs:
       scene: 0
       any_on: false
       c1: 0
       c2: 0
       c3: 0
-      double_click: false
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
 
   - action: "set_inputs"
     inputs:

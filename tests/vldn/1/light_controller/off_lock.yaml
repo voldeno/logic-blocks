@@ -4,7 +4,6 @@ config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  hold_ms: 100
 
 steps:
   - action: "set_inputs"
@@ -42,7 +41,7 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: true
+      dim: true
 
   - action: "wait"
     duration_ms: 300
@@ -59,6 +58,9 @@ steps:
   - action: "set_inputs"
     inputs:
       off: false
+
+  - action: "wait"
+    duration_ms: 300
 
   - action: "assert_outputs"
     comment: "Unlocking switches nothing on"
@@ -77,6 +79,10 @@ steps:
     inputs:
       on: true
 
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
   - action: "assert_outputs"
     comment: "No edges from the locked time"
     expected_outputs:
@@ -88,16 +94,7 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: false
-
-  - action: "assert_outputs"
-    comment: "Nor a click"
-    expected_outputs:
-      scene: 0
-      any_on: false
-      c1: 0
-      c2: 0
-      c3: 0
+      dim: false
 
   - action: "set_inputs"
     inputs:

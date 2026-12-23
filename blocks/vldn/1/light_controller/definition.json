@@ -4,12 +4,6 @@
   "widget": true,
   "inputs": [
     {
-      "id": "button",
-      "abbrev": "B",
-      "type": "BOOLEAN",
-      "default": "false"
-    },
-    {
       "id": "next",
       "abbrev": "N",
       "type": "BOOLEAN",
@@ -36,6 +30,12 @@
     {
       "id": "off",
       "abbrev": "OFF",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "dim",
+      "abbrev": "DIM",
       "type": "BOOLEAN",
       "default": "false"
     },
@@ -81,12 +81,6 @@
     {
       "id": "any_on",
       "abbrev": "ON",
-      "type": "BOOLEAN",
-      "default": "false"
-    },
-    {
-      "id": "double_click",
-      "abbrev": "DC",
       "type": "BOOLEAN",
       "default": "false"
     },
@@ -186,38 +180,10 @@
       "default": ""
     },
     {
-      "id": "double_click_ms",
-      "type": "NUMBER",
-      "unit": "ms",
-      "default": "350",
-      "validation": {
-        "rules": [
-          {
-            "type": "gte",
-            "value": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "hold_ms",
-      "type": "NUMBER",
-      "unit": "ms",
-      "default": "500",
-      "validation": {
-        "rules": [
-          {
-            "type": "gte",
-            "value": 100
-          }
-        ]
-      }
-    },
-    {
       "id": "dim_step",
       "type": "NUMBER",
       "unit": "%",
-      "default": "5",
+      "default": "10",
       "validation": {
         "rules": [
           {
@@ -361,11 +327,6 @@
       "persistent": true
     },
     {
-      "id": "last_button",
-      "type": "BOOLEAN",
-      "default": "false"
-    },
-    {
       "id": "last_next",
       "type": "BOOLEAN",
       "default": "false"
@@ -386,17 +347,17 @@
       "default": "false"
     },
     {
-      "id": "released_at",
-      "type": "NUMBER",
-      "default": "0"
-    },
-    {
-      "id": "hold_at",
-      "type": "NUMBER",
-      "default": "0"
+      "id": "last_dim",
+      "type": "BOOLEAN",
+      "default": "false"
     },
     {
       "id": "dim_at",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "dim_ended_at",
       "type": "NUMBER",
       "default": "0"
     },
@@ -409,11 +370,6 @@
       "id": "dimming_up",
       "type": "BOOLEAN",
       "default": "false"
-    },
-    {
-      "id": "pulse_until",
-      "type": "NUMBER",
-      "default": "0"
     },
     {
       "id": "owner",

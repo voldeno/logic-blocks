@@ -1,10 +1,9 @@
-name: "holding dims down, holding again dims up"
+name: "a high dim input keeps dimming, the next time the other way"
 
 config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  hold_ms: 200
   dim_step: 10
   min_brightness: 5
 
@@ -15,25 +14,10 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: true
-
-  - action: "wait"
-    duration_ms: 100
+      dim: true
 
   - action: "assert_outputs"
-    comment: "Not yet"
-    expected_outputs:
-      scene: 1
-      any_on: true
-      c1: 80
-      c2: 100
-      c3: 3000070
-
-  - action: "wait"
-    duration_ms: 200
-
-  - action: "assert_outputs"
-    comment: "First step, the on/off circuit stays"
+    comment: "First step at once, the on/off circuit stays"
     expected_outputs:
       scene: -1
       any_on: true
@@ -42,7 +26,7 @@ steps:
       c3: 3000060
 
   - action: "wait"
-    duration_ms: 200
+    duration_ms: 300
 
   - action: "assert_outputs"
     comment: "Second step"
@@ -55,13 +39,13 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: false
+      dim: false
 
   - action: "wait"
     duration_ms: 400
 
   - action: "assert_outputs"
-    comment: "Stopped, no click"
+    comment: "Stopped"
     expected_outputs:
       scene: -1
       any_on: true
@@ -69,12 +53,12 @@ steps:
       c2: 100
       c3: 3000050
 
+  - action: "wait"
+    duration_ms: 1300
+
   - action: "set_inputs"
     inputs:
-      button: true
-
-  - action: "wait"
-    duration_ms: 300
+      dim: true
 
   - action: "assert_outputs"
     comment: "The direction has changed"
@@ -87,4 +71,4 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: false
+      dim: false

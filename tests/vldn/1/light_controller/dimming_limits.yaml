@@ -4,7 +4,6 @@ config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  hold_ms: 200
   dim_step: 10
   min_brightness: 5
 
@@ -15,10 +14,10 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: true
+      dim: true
 
   - action: "wait"
-    duration_ms: 900
+    duration_ms: 700
 
   - action: "assert_outputs"
     comment: "Lowest brightness, the color stays"
@@ -31,7 +30,27 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: false
+      dim: false
+
+  - action: "wait"
+    duration_ms: 100
+
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "assert_outputs"
+    comment: "More pulses do not turn it"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 5
+      c2: 0
+      c3: 1240100005
 
   - action: "set_inputs"
     inputs:
@@ -47,10 +66,11 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: true
+      dim: true
 
-  - action: "wait"
-    duration_ms: 300
+  - action: "set_inputs"
+    inputs:
+      dim: false
 
   - action: "assert_outputs"
     comment: "Already at the lowest, so up"
@@ -63,18 +83,15 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      button: false
-
-  - action: "set_inputs"
-    inputs:
       scene: 99
 
   - action: "set_inputs"
     inputs:
-      button: true
+      dim: true
 
-  - action: "wait"
-    duration_ms: 300
+  - action: "set_inputs"
+    inputs:
+      dim: false
 
   - action: "assert_outputs"
     comment: "Down from full"
@@ -84,7 +101,3 @@ steps:
       c1: 90
       c2: 100
       c3: 90
-
-  - action: "set_inputs"
-    inputs:
-      button: false

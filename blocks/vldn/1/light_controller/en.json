@@ -1,15 +1,10 @@
 {
-  "description": "Controls the lights of a room: up to 8 circuits and 8 scenes. Link the outputs C1 - C8 to the CMD inputs of light blocks. A click of the button steps through the scenes, a double click switches off, holding dims down or up.",
+  "description": "Controls the lights of a room: up to 8 circuits and 8 scenes. Link the outputs C1 - C8 to the CMD inputs of light blocks. Pulses step through the scenes, and the dim input changes the brightness of the lit circuits.",
   "inputs": [
-    {
-      "id": "button",
-      "name": "Button",
-      "description": "State of the button, high while pressed. Link it to the ON output of a switch block, not to C, or holding will not work. Click: next scene, off after the last one. Double click: off. Hold: dim down or up."
-    },
     {
       "id": "next",
       "name": "Next scene",
-      "description": "A pulse selects the next scene and switches off after the last one"
+      "description": "A pulse selects the next scene and switches off after the last one. For a wall button link it to the C output of a switch block."
     },
     {
       "id": "prev",
@@ -30,6 +25,11 @@
       "id": "off",
       "name": "Off / lock",
       "description": "A pulse switches the lights off. While high, the other inputs are ignored."
+    },
+    {
+      "id": "dim",
+      "name": "Dim",
+      "description": "Each pulse is one step of brightness and a high state goes on dimming. After a pause longer than 1.5 s the direction reverses. For a wall button link it to the H output of a switch block."
     },
     {
       "id": "set",
@@ -67,11 +67,6 @@
       "id": "any_on",
       "name": "Light on",
       "description": "High when at least one circuit is lit"
-    },
-    {
-      "id": "double_click",
-      "name": "Double click",
-      "description": "A pulse after a double click of the button, e.g. to switch off the whole house"
     },
     {
       "id": "c1",
@@ -161,24 +156,14 @@
       "description": "Name and circuit levels: name|level;level;... Empty when there is no such scene."
     },
     {
-      "id": "double_click_ms",
-      "name": "Double click time",
-      "description": "The longest gap between the clicks of a double click"
-    },
-    {
-      "id": "hold_ms",
-      "name": "Hold time",
-      "description": "A button pressed for this long starts dimming"
-    },
-    {
       "id": "dim_step",
       "name": "Dimming step",
-      "description": "Change of brightness every 200 ms while the button is held"
+      "description": "Change of brightness for each dimming pulse, and every 200 ms while high"
     },
     {
       "id": "min_brightness",
       "name": "Lowest brightness",
-      "description": "Lower limit of dimming with the button"
+      "description": "Lower limit of dimming"
     },
     {
       "id": "all_on_brightness",
@@ -228,11 +213,6 @@
       "description": "Last non-zero levels of the circuits"
     },
     {
-      "id": "last_button",
-      "name": "Last button state",
-      "description": "Previous state of the button input"
-    },
-    {
       "id": "last_next",
       "name": "Last next state",
       "description": "Previous state of the next scene input"
@@ -253,19 +233,19 @@
       "description": "Previous state of the off input, high locks the block"
     },
     {
-      "id": "released_at",
-      "name": "Release time",
-      "description": "Time of the last click"
-    },
-    {
-      "id": "hold_at",
-      "name": "Hold start",
-      "description": "Time at which dimming begins"
+      "id": "last_dim",
+      "name": "Last dim state",
+      "description": "Previous state of the dim input"
     },
     {
       "id": "dim_at",
       "name": "Next dimming step",
       "description": "Time of the next dimming step"
+    },
+    {
+      "id": "dim_ended_at",
+      "name": "Dimming end",
+      "description": "Time at which the last dimming pulse ended"
     },
     {
       "id": "dim_up",
@@ -276,11 +256,6 @@
       "id": "dimming_up",
       "name": "Current direction",
       "description": "Direction of the dimming in progress, high when up"
-    },
-    {
-      "id": "pulse_until",
-      "name": "Pulse end",
-      "description": "Time at which the double click pulse ends"
     },
     {
       "id": "owner",

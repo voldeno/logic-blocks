@@ -1,0 +1,122 @@
+name: "each pulse is one step, a pause turns the direction"
+
+config:
+  circuits: "Ceiling|1;Sconces|0;Strip|3"
+  scene_1: "Day|80;100;3000070"
+  scene_3: "Film|15;0;1240100030"
+  dim_step: 10
+  min_brightness: 5
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      scene: 1
+
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "assert_outputs"
+    comment: "One step"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 70
+      c2: 100
+      c3: 3000060
+
+  - action: "wait"
+    duration_ms: 1000
+
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "wait"
+    duration_ms: 1000
+
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "assert_outputs"
+    comment: "The same direction within the pause limit"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 50
+      c2: 100
+      c3: 3000040
+
+  - action: "wait"
+    duration_ms: 1600
+
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "assert_outputs"
+    comment: "The other way after the pause"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 60
+      c2: 100
+      c3: 3000050
+
+  - action: "wait"
+    duration_ms: 500
+
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "assert_outputs"
+    comment: "And on"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 70
+      c2: 100
+      c3: 3000060
+
+  - action: "set_inputs"
+    inputs:
+      scene: 1
+
+  - action: "set_inputs"
+    inputs:
+      dim: true
+
+  - action: "set_inputs"
+    inputs:
+      dim: false
+
+  - action: "assert_outputs"
+    comment: "Down again after selecting a scene"
+    expected_outputs:
+      scene: -1
+      any_on: true
+      c1: 70
+      c2: 100
+      c3: 3000060
