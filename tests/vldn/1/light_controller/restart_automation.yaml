@@ -4,7 +4,7 @@ config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  motion_timeout: 60
+  presence_timeout: 60
 
 steps:
   - action: "set_inputs"
@@ -41,17 +41,13 @@ steps:
       presence: false
 
   - action: "assert_outputs"
-    comment: "Waits for the motion time"
+    comment: "Waits for the hold"
     expected_outputs:
       scene: 1
       any_on: true
       c1: 80
       c2: 100
       c3: 3000070
-
-  - action: "set_inputs"
-    inputs:
-      disable_presence: true
 
   - action: "set_inputs"
     inputs:

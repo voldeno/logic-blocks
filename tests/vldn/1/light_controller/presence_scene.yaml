@@ -1,4 +1,4 @@
-name: "the configured scene is selected, none when it is 0 or missing"
+name: "the configured scene is selected"
 
 config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"

@@ -1,11 +1,10 @@
-name: "a manual light goes off some time after leaving"
+name: "a manual light goes off some time after the room is empty"
 
 config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  motion_timeout: 0.3
-  block_timeout: 0.3
+  presence_timeout: 0
   manual_timeout: 0.4
 
 steps:

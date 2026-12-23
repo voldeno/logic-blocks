@@ -1,11 +1,10 @@
-name: "disabling ends the presence and the hold runs out"
+name: "disabling ends the presence"
 
 config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  motion_timeout: 0.3
-  block_timeout: 0.3
+  presence_timeout: 0.3
 
 steps:
   - action: "set_inputs"
@@ -25,8 +24,23 @@ steps:
     inputs:
       disable_presence: true
 
+  - action: "wait"
+    duration_ms: 150
+
   - action: "assert_outputs"
-    comment: "Off at once"
+    comment: "Held"
+    expected_outputs:
+      scene: 1
+      any_on: true
+      c1: 80
+      c2: 100
+      c3: 3000070
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "assert_outputs"
+    comment: "Off after the hold"
     expected_outputs:
       scene: 0
       any_on: false
@@ -41,10 +55,6 @@ steps:
   - action: "set_inputs"
     inputs:
       presence: true
-
-  - action: "set_inputs"
-    inputs:
-      motion: true
 
   - action: "assert_outputs"
     comment: "Ignored"
@@ -67,35 +77,3 @@ steps:
       c1: 80
       c2: 100
       c3: 3000070
-
-  - action: "set_inputs"
-    inputs:
-      presence: false
-
-  - action: "set_inputs"
-    inputs:
-      disable_presence: true
-
-  - action: "wait"
-    duration_ms: 150
-
-  - action: "assert_outputs"
-    comment: "The motion is held"
-    expected_outputs:
-      scene: 1
-      any_on: true
-      c1: 80
-      c2: 100
-      c3: 3000070
-
-  - action: "wait"
-    duration_ms: 300
-
-  - action: "assert_outputs"
-    comment: "Off after the hold"
-    expected_outputs:
-      scene: 0
-      any_on: false
-      c1: 0
-      c2: 0
-      c3: 0

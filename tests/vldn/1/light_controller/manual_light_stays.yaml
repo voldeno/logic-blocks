@@ -4,8 +4,7 @@ config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  motion_timeout: 0.3
-  block_timeout: 0.3
+  presence_timeout: 0.3
 
 steps:
   - action: "set_inputs"
@@ -14,7 +13,7 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      motion: true
+      presence: true
 
   - action: "assert_outputs"
     comment: "The automation leaves it"
@@ -27,13 +26,13 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      motion: false
+      presence: false
 
   - action: "wait"
     duration_ms: 500
 
   - action: "assert_outputs"
-    comment: "Also after leaving"
+    comment: "Also when the room is empty"
     expected_outputs:
       scene: 3
       any_on: true

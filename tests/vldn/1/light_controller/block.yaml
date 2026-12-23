@@ -1,16 +1,15 @@
-name: "motion keeps the block going"
+name: "switching off by hand blocks until the room is empty"
 
 config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  motion_timeout: 0.3
-  block_timeout: 0.3
+  presence_timeout: 0.3
 
 steps:
   - action: "set_inputs"
     inputs:
-      motion: true
+      presence: true
 
   - action: "set_inputs"
     inputs:
@@ -25,19 +24,15 @@ steps:
       c2: 0
       c3: 0
 
-  - action: "set_inputs"
-    inputs:
-      motion: false
-
   - action: "wait"
-    duration_ms: 200
+    duration_ms: 500
 
   - action: "set_inputs"
     inputs:
-      motion: true
+      brightness: 3
 
   - action: "assert_outputs"
-    comment: "Blocked"
+    comment: "Stays off while somebody is there"
     expected_outputs:
       scene: 0
       any_on: false
@@ -47,17 +42,17 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      motion: false
+      presence: false
 
   - action: "wait"
-    duration_ms: 200
+    duration_ms: 150
 
   - action: "set_inputs"
     inputs:
-      motion: true
+      presence: true
 
   - action: "assert_outputs"
-    comment: "The motion started the time anew"
+    comment: "The hold counts as being there"
     expected_outputs:
       scene: 0
       any_on: false
@@ -67,13 +62,13 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      motion: false
+      presence: false
 
   - action: "wait"
     duration_ms: 450
 
   - action: "assert_outputs"
-    comment: "Nobody there, nothing lights"
+    comment: "An empty room is not lit"
     expected_outputs:
       scene: 0
       any_on: false
@@ -83,10 +78,10 @@ steps:
 
   - action: "set_inputs"
     inputs:
-      motion: true
+      presence: true
 
   - action: "assert_outputs"
-    comment: "Works again"
+    comment: "Works after coming back"
     expected_outputs:
       scene: 1
       any_on: true

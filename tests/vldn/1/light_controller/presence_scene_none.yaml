@@ -11,10 +11,6 @@ steps:
     inputs:
       presence: true
 
-  - action: "set_inputs"
-    inputs:
-      motion: true
-
   - action: "assert_outputs"
     comment: "Dark"
     expected_outputs:

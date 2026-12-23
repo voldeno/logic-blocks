@@ -37,24 +37,19 @@
       "description": "Changes one circuit, e.g. 2:70 - brightness 70 %, 2:0 - off, 2:on - last brightness"
     },
     {
-      "id": "motion",
-      "name": "Motion",
-      "description": "High while the sensor detects motion. Selects the presence scene; after the motion the light stays on for the hold time."
-    },
-    {
       "id": "presence",
       "name": "Presence",
-      "description": "High as long as somebody is in the room. Selects the presence scene; the light goes off as soon as the presence ends."
+      "description": "High when somebody is in the room: a motion sensor, a presence sensor or logic. Selects the presence scene, and the light goes off when the room is empty. Combine several sensors with an OR block."
     },
     {
       "id": "disable_presence",
       "name": "Disable automation",
-      "description": "While high, motion and presence are ignored"
+      "description": "While high, the presence is ignored"
     },
     {
       "id": "brightness",
       "name": "Measured brightness",
-      "description": "Brightness of the room in lx. Above the threshold motion and presence do not switch the light on. Leave it unlinked without a sensor."
+      "description": "Brightness of the room in lx. Above the threshold the presence does not switch the light on. Leave it unlinked without a sensor."
     }
   ],
   "outputs": [
@@ -173,27 +168,22 @@
     {
       "id": "presence_scene",
       "name": "Presence scene",
-      "description": "Number of the scene selected by motion or presence, 0 - none"
+      "description": "Number of the scene selected by the presence, 0 - none"
     },
     {
       "id": "brightness_threshold",
       "name": "Brightness threshold",
-      "description": "Motion and presence switch the light on only up to this brightness"
+      "description": "The presence switches the light on only up to this brightness"
     },
     {
-      "id": "motion_timeout",
-      "name": "Hold after motion",
-      "description": "How long the light stays on after the motion, 0 - goes off right away"
+      "id": "presence_timeout",
+      "name": "Presence hold",
+      "description": "How long after the presence ends the room counts as empty. For a motion sensor e.g. 900 s, for a presence sensor that holds its signal itself 0."
     },
     {
       "id": "manual_timeout",
       "name": "Manual light timeout",
       "description": "How long after the room is left a light switched on by hand goes off, 0 - never"
-    },
-    {
-      "id": "block_timeout",
-      "name": "Block after switching off",
-      "description": "After switching off by hand the automation returns when there is no motion for this long"
     }
   ],
   "state": [
@@ -263,11 +253,6 @@
       "description": "0 - off, 1 - automation, 2 - by hand"
     },
     {
-      "id": "motion_on",
-      "name": "Motion detected",
-      "description": "Last state of the motion taken into account"
-    },
-    {
       "id": "presence_on",
       "name": "Presence detected",
       "description": "Last state of the presence taken into account"
@@ -275,27 +260,22 @@
     {
       "id": "occupied",
       "name": "Room occupied",
-      "description": "High during motion, presence and the hold time"
+      "description": "High during the presence and its hold"
     },
     {
       "id": "blocked",
       "name": "Automation blocked",
-      "description": "High after switching the light off by hand"
+      "description": "High from switching the light off by hand for as long as the room is occupied"
     },
     {
-      "id": "motion_until",
+      "id": "hold_until",
       "name": "Hold end",
-      "description": "Time at which the hold after motion ends"
+      "description": "Time at which the hold of the presence ends"
     },
     {
       "id": "manual_until",
       "name": "Manual light off",
       "description": "Time at which a light switched on by hand goes off"
-    },
-    {
-      "id": "block_until",
-      "name": "Block end",
-      "description": "Time at which the block of the automation ends"
     }
   ]
 }

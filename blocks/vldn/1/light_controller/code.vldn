@@ -19,10 +19,10 @@
 //
 // Scene numbers: 0 off, 1..8 configured scenes, 99 all on, -1 set by hand.
 //
-// Automation: the room is occupied while presence or motion is high and for
-// motion_timeout after the motion. A sensor lights a dark room and the light
-// goes off with the end of the occupancy, unless somebody took it over by hand
-// (owner). Switching off by hand blocks the automation until the room is empty.
+// Automation: the room is occupied while presence is high and for
+// presence_timeout after it, whatever sensor is behind it. Presence lights a dark
+// room and the light goes off when the room is empty, unless somebody took it over
+// by hand (owner). Switching off by hand blocks the automation until then as well.
 //
 // Dimming: a rising edge of dim is one step and a high state goes on stepping, so
 // it takes both the pulses a switch repeats while held and a steady signal. A
@@ -188,19 +188,13 @@ fn taken_over() {
     if (output::get("any_on")) {
         state::set("owner", 2)
         state::set("blocked", false)
-        state::set("block_until", 0)
         if (state::get("manual_until") != 0) {
             state::set("manual_until", now + seconds("manual_timeout"))
         }
         return
     }
-    state::set("blocked", true)
+    state::set("blocked", state::get("occupied"))
     state::set("manual_until", 0)
-    state::set("motion_until", 0)
-    if (!state::get("motion_on") and !state::get("presence_on")) {
-        state::set("occupied", false)
-        state::set("block_until", now + seconds("block_timeout"))
-    }
 }
 
 fn select_by_hand(scene) {
@@ -214,38 +208,23 @@ fn is_dark() {
     return brightness < 0 or brightness <= config::get("brightness_threshold")
 }
 
-// Follows the sensors. Runs after each of their changes and after the timers.
+// Follows the presence. Runs after each change of its inputs and after the timers.
 fn automate() {
     now = time::uptime()
-    enabled = !input::get("disable_presence")
-    motion = input::get("motion") and enabled
-    presence = input::get("presence") and enabled
-    motion_ended = state::get("motion_on") and !motion
-    presence_ended = state::get("presence_on") and !presence
-    state::set("motion_on", motion)
+    presence = input::get("presence") and !input::get("disable_presence")
+    if (presence) {
+        state::set("hold_until", 0)
+    } else if (state::get("presence_on") and config::get("presence_timeout") > 0) {
+        state::set("hold_until", now + seconds("presence_timeout"))
+    }
     state::set("presence_on", presence)
-    detected = motion or presence
 
-    if (motion) {
-        state::set("motion_until", 0)
-    } else if (motion_ended and !state::get("blocked") and config::get("motion_timeout") > 0) {
-        state::set("motion_until", now + seconds("motion_timeout"))
-    }
-
-    if (state::get("blocked")) {
-        if (detected) {
-            state::set("block_until", 0)
-        } else if (presence_ended) {
-            state::set("blocked", false)
-            state::set("block_until", 0)
-        } else if (state::get("block_until") == 0) {
-            state::set("block_until", now + seconds("block_timeout"))
-        }
-    }
-
-    occupied = detected or state::get("motion_until") != 0
+    occupied = presence or state::get("hold_until") != 0
     was_occupied = state::get("occupied")
     state::set("occupied", occupied)
+    if (!occupied) {
+        state::set("blocked", false)
+    }
     owner = state::get("owner")
     if (occupied) {
         state::set("manual_until", 0)
@@ -258,7 +237,7 @@ fn automate() {
     }
 
     // The lamps would disturb the reading, so it only counts while they are off.
-    if (detected and !output::get("any_on") and !state::get("blocked") and !state::get("last_off")) {
+    if (presence and !output::get("any_on") and !state::get("blocked") and !state::get("last_off")) {
         scene = math::int(math::round(config::get("presence_scene")))
         if (scene > 0 and is_dark()) {
             if (select(scene) and output::get("any_on")) {
@@ -392,8 +371,7 @@ fn nearest(a, b) {
 
 fn schedule() {
     callback::clear()
-    at = nearest(state::get("dim_at"), state::get("motion_until"))
-    at = nearest(at, nearest(state::get("manual_until"), state::get("block_until")))
+    at = nearest(state::get("dim_at"), nearest(state::get("hold_until"), state::get("manual_until")))
     if (at != 0) {
         delay = at - time::uptime()
         if (delay < 1) {
@@ -413,14 +391,9 @@ extern fn on_timer() {
             state::set("dim_at", 0)
         }
     }
-    motion_until = state::get("motion_until")
-    if (motion_until != 0 and now >= motion_until) {
-        state::set("motion_until", 0)
-    }
-    block_until = state::get("block_until")
-    if (block_until != 0 and now >= block_until) {
-        state::set("block_until", 0)
-        state::set("blocked", false)
+    hold_until = state::get("hold_until")
+    if (hold_until != 0 and now >= hold_until) {
+        state::set("hold_until", 0)
     }
     manual_until = state::get("manual_until")
     if (manual_until != 0 and now >= manual_until) {
@@ -489,13 +462,13 @@ if (channel == "restore" or channel == "config_change") {
         apply(read_levels(state::get("levels")), scene, true)
     }
     if (channel == "restore" and state::get("owner") == 1) {
-        // The sensors have not reported yet, so the light gets the time of a motion.
-        timeout = seconds("motion_timeout")
+        // The sensors have not reported yet, so the light gets the time of the hold.
+        timeout = seconds("presence_timeout")
         if (timeout < 60000) {
             timeout = 60000
         }
         state::set("occupied", true)
-        state::set("motion_until", time::uptime() + timeout)
+        state::set("hold_until", time::uptime() + timeout)
         schedule()
     }
     return
@@ -543,7 +516,7 @@ if (channel == "next" or channel == "prev" or channel == "on") {
     return
 }
 
-if (channel == "motion" or channel == "presence" or channel == "disable_presence" or channel == "brightness") {
+if (channel == "presence" or channel == "disable_presence" or channel == "brightness") {
     automate()
     schedule()
     return

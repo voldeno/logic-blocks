@@ -4,8 +4,7 @@ config:
   circuits: "Ceiling|1;Sconces|0;Strip|3"
   scene_1: "Day|80;100;3000070"
   scene_3: "Film|15;0;1240100030"
-  motion_timeout: 0.3
-  block_timeout: 0.3
+  presence_timeout: 0.3
 
 steps:
   - action: "set_inputs"
@@ -22,7 +21,27 @@ steps:
 
   - action: "set_inputs"
     inputs:
+      scene: 0
+
+  - action: "assert_outputs"
+    comment: "Blocked again"
+    expected_outputs:
+      scene: 0
+      any_on: false
+      c1: 0
+      c2: 0
+      c3: 0
+
+  - action: "set_inputs"
+    inputs:
+      scene: 3
+
+  - action: "set_inputs"
+    inputs:
       presence: false
+
+  - action: "wait"
+    duration_ms: 450
 
   - action: "assert_outputs"
     comment: "Manual"
@@ -32,23 +51,3 @@ steps:
       c1: 15
       c2: 0
       c3: 1240100030
-
-  - action: "set_inputs"
-    inputs:
-      scene: 0
-
-  - action: "wait"
-    duration_ms: 450
-
-  - action: "set_inputs"
-    inputs:
-      presence: true
-
-  - action: "assert_outputs"
-    comment: "Works"
-    expected_outputs:
-      scene: 1
-      any_on: true
-      c1: 80
-      c2: 100
-      c3: 3000070

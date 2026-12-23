@@ -37,24 +37,19 @@
       "description": "Zmienia jeden obwód, np. 2:70 - jasność 70 %, 2:0 - wyłącz, 2:on - ostatnia jasność"
     },
     {
-      "id": "motion",
-      "name": "Ruch",
-      "description": "Stan wysoki, gdy czujnik wykrywa ruch. Włącza scenę obecności, a po zaniku ruchu światło świeci jeszcze przez czas podtrzymania."
-    },
-    {
       "id": "presence",
       "name": "Obecność",
-      "description": "Stan wysoki, dopóki ktoś jest w pomieszczeniu. Włącza scenę obecności, a po zaniku obecności światło gaśnie od razu."
+      "description": "Stan wysoki, gdy ktoś jest w pomieszczeniu: czujnik ruchu, obecności lub logika. Włącza scenę obecności, a gdy pomieszczenie opustoszeje, światło gaśnie. Kilka czujników połącz blokiem OR."
     },
     {
       "id": "disable_presence",
       "name": "Wyłącz automatykę",
-      "description": "Dopóki stan jest wysoki, ruch i obecność są ignorowane"
+      "description": "Dopóki stan jest wysoki, obecność jest ignorowana"
     },
     {
       "id": "brightness",
       "name": "Zmierzona jasność",
-      "description": "Jasność w pomieszczeniu w lx. Powyżej progu ruch i obecność nie włączają światła. Bez czujnika zostaw niepodłączone."
+      "description": "Jasność w pomieszczeniu w lx. Powyżej progu obecność nie włącza światła. Bez czujnika zostaw niepodłączone."
     }
   ],
   "outputs": [
@@ -173,27 +168,22 @@
     {
       "id": "presence_scene",
       "name": "Scena obecności",
-      "description": "Numer sceny włączanej przez ruch lub obecność, 0 - żadna"
+      "description": "Numer sceny włączanej przez obecność, 0 - żadna"
     },
     {
       "id": "brightness_threshold",
       "name": "Próg jasności",
-      "description": "Ruch i obecność włączają światło tylko do tej jasności"
+      "description": "Obecność włącza światło tylko do tej jasności"
     },
     {
-      "id": "motion_timeout",
-      "name": "Podtrzymanie po ruchu",
-      "description": "Jak długo światło świeci po zaniku ruchu, 0 - gaśnie od razu"
+      "id": "presence_timeout",
+      "name": "Podtrzymanie obecności",
+      "description": "Po jakim czasie od zaniku obecności pomieszczenie uznaje się za puste. Dla czujnika ruchu np. 900 s, dla czujnika obecności, który sam podtrzymuje sygnał, 0."
     },
     {
       "id": "manual_timeout",
       "name": "Gaszenie światła ręcznego",
       "description": "Po jakim czasie od opuszczenia pomieszczenia gaśnie światło włączone ręcznie, 0 - nigdy"
-    },
-    {
-      "id": "block_timeout",
-      "name": "Blokada po wyłączeniu",
-      "description": "Po ręcznym wyłączeniu automatyka wraca, gdy tak długo nie ma ruchu"
     }
   ],
   "state": [
@@ -263,11 +253,6 @@
       "description": "0 - zgaszone, 1 - automatyka, 2 - ręcznie"
     },
     {
-      "id": "motion_on",
-      "name": "Wykryty ruch",
-      "description": "Ostatni uwzględniony stan ruchu"
-    },
-    {
       "id": "presence_on",
       "name": "Wykryta obecność",
       "description": "Ostatni uwzględniony stan obecności"
@@ -275,27 +260,22 @@
     {
       "id": "occupied",
       "name": "Pomieszczenie zajęte",
-      "description": "Stan wysoki podczas ruchu, obecności i podtrzymania"
+      "description": "Stan wysoki podczas obecności i podtrzymania"
     },
     {
       "id": "blocked",
       "name": "Automatyka zablokowana",
-      "description": "Stan wysoki po ręcznym wyłączeniu światła"
+      "description": "Stan wysoki od ręcznego wyłączenia światła, dopóki pomieszczenie jest zajęte"
     },
     {
-      "id": "motion_until",
+      "id": "hold_until",
       "name": "Koniec podtrzymania",
-      "description": "Czas zakończenia podtrzymania po ruchu"
+      "description": "Czas zakończenia podtrzymania obecności"
     },
     {
       "id": "manual_until",
       "name": "Gaszenie światła ręcznego",
       "description": "Czas zgaszenia światła włączonego ręcznie"
-    },
-    {
-      "id": "block_until",
-      "name": "Koniec blokady",
-      "description": "Czas zakończenia blokady automatyki"
     }
   ]
 }

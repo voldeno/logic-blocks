@@ -46,12 +46,6 @@
       "default": ""
     },
     {
-      "id": "motion",
-      "abbrev": "MO",
-      "type": "BOOLEAN",
-      "default": "false"
-    },
-    {
       "id": "presence",
       "abbrev": "PR",
       "type": "BOOLEAN",
@@ -265,7 +259,7 @@
       }
     },
     {
-      "id": "motion_timeout",
+      "id": "presence_timeout",
       "type": "NUMBER",
       "unit": "s",
       "default": "900",
@@ -283,20 +277,6 @@
       "type": "NUMBER",
       "unit": "s",
       "default": "0",
-      "validation": {
-        "rules": [
-          {
-            "type": "gte",
-            "value": 0
-          }
-        ]
-      }
-    },
-    {
-      "id": "block_timeout",
-      "type": "NUMBER",
-      "unit": "s",
-      "default": "300",
       "validation": {
         "rules": [
           {
@@ -378,11 +358,6 @@
       "persistent": true
     },
     {
-      "id": "motion_on",
-      "type": "BOOLEAN",
-      "default": "false"
-    },
-    {
       "id": "presence_on",
       "type": "BOOLEAN",
       "default": "false"
@@ -398,17 +373,12 @@
       "default": "false"
     },
     {
-      "id": "motion_until",
+      "id": "hold_until",
       "type": "NUMBER",
       "default": "0"
     },
     {
       "id": "manual_until",
-      "type": "NUMBER",
-      "default": "0"
-    },
-    {
-      "id": "block_until",
       "type": "NUMBER",
       "default": "0"
     }
