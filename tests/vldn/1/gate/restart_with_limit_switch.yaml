@@ -1,0 +1,64 @@
+name: "direct motor control - a limit switch after a restart confirms the position"
+
+config:
+  control_mode: 0 # direct motor control
+  opening_duration: 1
+  closing_duration: 1
+  motor_lock_duration: 0
+  use_sensors: true
+
+steps:
+  - action: "set_inputs"
+    comment: "Open pulse - high"
+    inputs:
+      open: true
+
+  - action: "set_inputs"
+    comment: "Open pulse - low"
+    inputs:
+      open: false
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "restart"
+    comment: "The hub restarts in the middle of the move"
+
+  - action: "assert_outputs"
+    comment: "Nothing is moved after the restart"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+
+  - action: "set_inputs"
+    comment: "The gate went on opening during the restart: the open limit switch reports it"
+    inputs:
+      is_open: true
+
+  - action: "assert_outputs"
+    comment: "Position confirmed by the switch"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+      position: 100
+      gate_state: 2
+
+  - action: "set_inputs"
+    comment: "Open pulse - high"
+    inputs:
+      open: true
+
+  - action: "set_inputs"
+    comment: "Open pulse - low"
+    inputs:
+      open: false
+
+  - action: "assert_outputs"
+    comment: "Already open: the switch cleared the recalibration, so nothing moves"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+      gate_state: 2

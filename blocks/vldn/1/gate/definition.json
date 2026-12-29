@@ -300,7 +300,8 @@
       "id": "position",
       "type": "NUMBER",
       "unit": "%",
-      "default": "0.0"
+      "default": "0.0",
+      "persistent": true
     },
     {
       "id": "moving_dir",
@@ -310,7 +311,8 @@
     {
       "id": "last_dir",
       "type": "NUMBER",
-      "default": "-1"
+      "default": "-1",
+      "persistent": true
     },
     {
       "id": "target",
@@ -393,6 +395,18 @@
       "type": "NUMBER",
       "unit": "milliseconds",
       "default": "-60000"
+    },
+    {
+      "id": "moving",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "recalibrate",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
     }
   ]
 }

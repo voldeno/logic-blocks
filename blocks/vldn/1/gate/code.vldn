@@ -88,6 +88,7 @@ fn apply_stopped_state() {
 fn set_dir(d) {
     prev_dir = state::get("last_dir")
     state::set("moving_dir", d)
+    state::set("moving", d != 0)
     state::set("stall_ticks", 0)
     state::set("external_move", false)
     output::set("moving", d != 0)
@@ -415,6 +416,18 @@ fn ensure_tick() {
 }
 
 fn command(action) {
+    blocked = (action == 1 and input::get("prevent_open")) or (action == 2 and input::get("prevent_close"))
+    if ((action == 1 or action == 2) and state::get("recalibrate") and !blocked) {
+        state::set("recalibrate", false)
+        // interrupted move: full travel (direct mode only)
+        if (config::get("control_mode") == 0) {
+            if (action == 1) {
+                state::set("position", 0.0)
+            } else {
+                state::set("position", 100.0)
+            }
+        }
+    }
     if (action != 4) { // any new command cancels a pending partial-open target
         state::set("target", -1)
         state::set("partial_pending", false)
@@ -429,6 +442,7 @@ fn command(action) {
 }
 
 fn reach_open_end() {
+    state::set("recalibrate", false)
     state::set("position", 100.0)
     output::set("position", 100)
     set_dir(0)
@@ -450,6 +464,7 @@ fn reach_open_end() {
 }
 
 fn reach_closed_end() {
+    state::set("recalibrate", false)
     state::set("position", 0.0)
     output::set("position", 0)
     set_dir(0)
@@ -619,6 +634,19 @@ extern fn onTick() {
     } else {
         state::set("tick_active", false)
     }
+}
+
+if (channel == "restore") {
+    if (state::get("moving")) {
+        state::set("recalibrate", true)
+    }
+    output::set("open", false)
+    output::set("close", false)
+    output::set("control", false)
+    set_dir(0)
+    output::set("position", math::round(state::get("position")))
+    apply_stopped_state()
+    return
 }
 
 // ---- limit switches ----

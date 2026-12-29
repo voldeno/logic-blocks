@@ -241,6 +241,16 @@
       "id": "last_movement_ts",
       "name": "Last movement timestamp",
       "description": "Timestamp of the last movement, used for the motor lock pause on direction change"
+    },
+    {
+      "id": "moving",
+      "name": "Moving",
+      "description": "True while the gate moves; kept over hub restarts to tell an interrupted move"
+    },
+    {
+      "id": "recalibrate",
+      "name": "Recalibrate",
+      "description": "Set after a restart interrupted a move: the next open or close runs the full travel time, unless a limit switch confirms the end first"
     }
   ]
 }

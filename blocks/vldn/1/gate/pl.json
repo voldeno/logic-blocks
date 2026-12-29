@@ -53,6 +53,8 @@
     {"id": "stall_ticks", "name": "Takty bez ruchu", "description": "Liczba taktów od ostatniej oznaki ruchu bramy, względem której mierzony jest limit czasu bez ruchu"},
     {"id": "external_move", "name": "Ruch wywołany zewnętrznie", "description": "Wskazuje, że bieżący ruch nie został wywołany przez blok, ale założony na podstawie zwolnienia wyłącznika krańcowego, np. przy sterowaniu pilotem"},
     {"id": "tick_active", "name": "Aktywny takt", "description": "Wskazuje, czy okresowe wywołanie symulacji jest zaplanowane"},
-    {"id": "last_movement_ts", "name": "Znacznik czasu ostatniego ruchu", "description": "Znacznik czasu ostatniego ruchu, używany do pauzy blokady silnika przy zmianie kierunku"}
+    {"id": "last_movement_ts", "name": "Znacznik czasu ostatniego ruchu", "description": "Znacznik czasu ostatniego ruchu, używany do pauzy blokady silnika przy zmianie kierunku"},
+    {"id": "moving", "name": "W ruchu", "description": "Prawda, gdy brama jest w ruchu; zachowywane po restarcie huba, aby rozpoznać przerwany ruch"},
+    {"id": "recalibrate", "name": "Kalibracja", "description": "Ustawiane, gdy restart przerwał ruch: następne otwarcie lub zamknięcie trwa pełny czas przejazdu, chyba że wcześniej koniec potwierdzi krańcówka"}
   ]
 }

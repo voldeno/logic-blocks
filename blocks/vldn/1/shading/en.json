@@ -151,6 +151,16 @@
       "id": "last_movement_ts",
       "name": "Last movement timestamp",
       "description": "Timestamp of the last movement of the shading device used to add a motor lock pause on direction change"
+    },
+    {
+      "id": "moving",
+      "name": "Moving",
+      "description": "True while the motor is driven; kept over hub restarts to tell an interrupted move"
+    },
+    {
+      "id": "recalibrate",
+      "name": "Recalibrate",
+      "description": "Set after a restart interrupted a move: the next move to a fully open or closed position runs the full travel time"
     }
   ]
 }

@@ -26,6 +26,7 @@ fn open_close(open) {
     output::set("open", open)
     output::set("close", !open)
     state::set("was_opening", open)
+    state::set("moving", true)
 }
 
 fn open() {
@@ -40,6 +41,7 @@ fn stop() {
     callback::clear()
     output::set("open", false)
     output::set("close", false)
+    state::set("moving", false)
 }
 
 // slats exists only for venetian blinds, so ensure they are zeroed for other configurations
@@ -235,6 +237,13 @@ extern fn onCallback(shading_type, callback_ms, callback_ms_real, value) {
 }
 
 fn move(position_in, slats_in, shading_type, callback_ms, callback_ms_real) {
+    if (state::get("recalibrate") and (position_in == 0 or position_in == 100)) {
+        // interrupted move: full travel
+        if (position_in == 0) {
+            state::set("position", 100)
+        }
+        state::set("recalibrate", false)
+    }
     full_opening_steps = (1000 * config::get("opening_duration")) / callback_ms
     full_opening_steps_left = full_opening_steps * (100 - state::get("position")) / 100.0
     full_closing_steps = (1000 * config::get("closing_duration")) / callback_ms
@@ -313,6 +322,16 @@ fn safe_move(position_in, slats_in, shading_type, callback_ms, callback_ms_real)
     } else {
         callback::set(get_motor_lock_ms(), "moveCallback", shading_type, callback_ms, callback_ms_real)
     }
+}
+
+if (channel == "restore") {
+    if (state::get("moving")) {
+        state::set("recalibrate", true)
+    }
+    stop()
+    output::set("position", math::round(state::get("position")))
+    output::set("slats", math::round(state::get("slats")))
+    return
 }
 
 if (channel == "position" or channel == "slats") {

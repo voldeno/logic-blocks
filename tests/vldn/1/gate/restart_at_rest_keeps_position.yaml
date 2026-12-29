@@ -1,0 +1,87 @@
+name: "direct motor control - restart at rest keeps position"
+
+config:
+  control_mode: 0 # direct motor control
+  opening_duration: 1
+  closing_duration: 1
+  motor_lock_duration: 0
+  use_sensors: false
+
+steps:
+  - action: "set_inputs"
+    comment: "Open pulse - high"
+    inputs:
+      open: true
+
+  - action: "set_inputs"
+    comment: "Open pulse - low"
+    inputs:
+      open: false
+
+  - action: "wait"
+    comment: "Open about half way"
+    duration_ms: 500
+
+  - action: "set_inputs"
+    comment: "Stop pulse - high"
+    inputs:
+      stop: true
+
+  - action: "set_inputs"
+    comment: "Stop pulse - low"
+    inputs:
+      stop: false
+
+  - action: "assert_outputs"
+    comment: "Stopped midway"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+      gate_state: 4
+
+  - action: "restart"
+    comment: "The hub restarts while the gate is at rest"
+
+  - action: "assert_outputs"
+    comment: "Motor off, still stopped midway"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+      gate_state: 4
+
+  - action: "assert_output_range"
+    comment: "The kept position is published again"
+    output: "position"
+    gte: "40"
+    lte: "60"
+
+  - action: "set_inputs"
+    comment: "Close pulse - high"
+    inputs:
+      close: true
+
+  - action: "set_inputs"
+    comment: "Close pulse - low"
+    inputs:
+      close: false
+
+  - action: "assert_outputs"
+    comment: "Closing from the kept position"
+    expected_outputs:
+      close: true
+      moving: true
+
+  - action: "wait"
+    comment: "Enough to close from about half way"
+    duration_ms: 750
+
+  - action: "assert_outputs"
+    comment: "Closed after travelling only the remaining distance"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+      position: 0
+      gate_state: 0

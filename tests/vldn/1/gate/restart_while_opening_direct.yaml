@@ -1,0 +1,78 @@
+name: "direct motor control - restart while opening stops and recalibrates"
+
+config:
+  control_mode: 0 # direct motor control
+  opening_duration: 1
+  closing_duration: 1
+  motor_lock_duration: 0
+  use_sensors: false
+
+steps:
+  - action: "set_inputs"
+    comment: "Open pulse - high"
+    inputs:
+      open: true
+
+  - action: "set_inputs"
+    comment: "Open pulse - low"
+    inputs:
+      open: false
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "assert_outputs"
+    comment: "Opening"
+    expected_outputs:
+      open: true
+      moving: true
+
+  - action: "restart"
+    comment: "The hub restarts in the middle of the move"
+
+  - action: "assert_outputs"
+    comment: "Nothing is moved after the restart"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+      gate_state: 4
+
+  - action: "assert_output_range"
+    comment: "The last kept position is published"
+    output: "position"
+    gte: "20"
+    lte: "40"
+
+  - action: "set_inputs"
+    comment: "Close pulse - high"
+    inputs:
+      close: true
+
+  - action: "set_inputs"
+    comment: "Close pulse - low"
+    inputs:
+      close: false
+
+  - action: "wait"
+    comment: "Longer than closing from the kept position would take"
+    duration_ms: 600
+
+  - action: "assert_outputs"
+    comment: "Still closing: the position is a guess, so the full closing time is used"
+    expected_outputs:
+      close: true
+      moving: true
+
+  - action: "wait"
+    comment: "The rest of the full closing duration"
+    duration_ms: 550
+
+  - action: "assert_outputs"
+    comment: "Closed and recalibrated"
+    expected_outputs:
+      open: false
+      close: false
+      moving: false
+      position: 0
+      gate_state: 0
