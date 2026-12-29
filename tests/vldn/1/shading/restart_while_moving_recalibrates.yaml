@@ -1,0 +1,89 @@
+name: "restart while moving stops and recalibrates on the next full move"
+
+config:
+  shading_type: 5 # awning
+  opening_duration: 1
+  closing_duration: 1
+  return_duration: 0
+  motor_lock_duration: 0
+
+steps:
+  - action: "set_inputs"
+    comment: "Send a pulse to full_open input - high"
+    inputs:
+      full_open: true
+
+  - action: "wait"
+    duration_ms: 20
+
+  - action: "set_inputs"
+    comment: "Send a pulse to full_open input - low"
+    inputs:
+      full_open: false
+
+  - action: "wait"
+    duration_ms: 280
+
+  - action: "assert_outputs"
+    comment: "Opening"
+    expected_outputs:
+      open: true
+      close: false
+
+  - action: "restart"
+    comment: "The hub restarts in the middle of the move"
+
+  - action: "assert_outputs"
+    comment: "Nothing is moved after the restart"
+    expected_outputs:
+      open: false
+      close: false
+
+  - action: "assert_output_range"
+    comment: "The last kept position is published"
+    output: "position"
+    gte: "20"
+    lte: "40"
+
+  - action: "wait"
+    duration_ms: 300
+
+  - action: "assert_outputs"
+    comment: "Still not moving"
+    expected_outputs:
+      open: false
+      close: false
+
+  - action: "set_inputs"
+    comment: "Send a pulse to full_close input - high"
+    inputs:
+      full_close: true
+
+  - action: "wait"
+    duration_ms: 20
+
+  - action: "set_inputs"
+    comment: "Send a pulse to full_close input - low"
+    inputs:
+      full_close: false
+
+  - action: "wait"
+    comment: "Longer than closing from the kept position would take"
+    duration_ms: 600
+
+  - action: "assert_outputs"
+    comment: "Still closing: the position is a guess, so the full closing time is used"
+    expected_outputs:
+      open: false
+      close: true
+
+  - action: "wait"
+    comment: "The rest of the full closing duration"
+    duration_ms: 520
+
+  - action: "assert_outputs"
+    comment: "Closed and recalibrated"
+    expected_outputs:
+      open: false
+      close: false
+      position: 0

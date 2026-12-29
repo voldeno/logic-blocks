@@ -1,0 +1,92 @@
+name: "restart at rest keeps position"
+
+config:
+  shading_type: 5 # awning
+  opening_duration: 1
+  closing_duration: 1
+  return_duration: 0
+  motor_lock_duration: 0
+
+steps:
+  - action: "set_inputs"
+    comment: "Send a pulse to full_open input - high"
+    inputs:
+      full_open: true
+
+  - action: "wait"
+    duration_ms: 20
+
+  - action: "set_inputs"
+    comment: "Send a pulse to full_open input - low"
+    inputs:
+      full_open: false
+
+  - action: "wait"
+    comment: "Open about half way"
+    duration_ms: 480
+
+  - action: "set_inputs"
+    comment: "Toggle stops the movement - high"
+    inputs:
+      toggle: true
+
+  - action: "set_inputs"
+    comment: "Toggle stops the movement - low"
+    inputs:
+      toggle: false
+
+  - action: "assert_outputs"
+    comment: "Stopped half way"
+    expected_outputs:
+      open: false
+      close: false
+
+  - action: "assert_output_range"
+    output: "position"
+    gte: "40"
+    lte: "60"
+
+  - action: "restart"
+    comment: "The hub restarts while the awning is at rest"
+
+  - action: "assert_outputs"
+    comment: "The motor stays off"
+    expected_outputs:
+      open: false
+      close: false
+
+  - action: "assert_output_range"
+    comment: "The kept position is published again"
+    output: "position"
+    gte: "40"
+    lte: "60"
+
+  - action: "set_inputs"
+    comment: "Toggle after the restart closes, as the last move was opening - high"
+    inputs:
+      toggle: true
+
+  - action: "set_inputs"
+    comment: "Toggle - low"
+    inputs:
+      toggle: false
+
+  - action: "wait"
+    duration_ms: 5
+
+  - action: "assert_outputs"
+    comment: "Closing from the kept position"
+    expected_outputs:
+      open: false
+      close: true
+
+  - action: "wait"
+    comment: "Half of the closing duration is enough from about half way"
+    duration_ms: 700
+
+  - action: "assert_outputs"
+    comment: "Closed after travelling only the remaining distance"
+    expected_outputs:
+      open: false
+      close: false
+      position: 0
