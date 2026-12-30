@@ -17,10 +17,8 @@
 //   drv_wait   command waiting for its answer, -1 when none
 //   drv_reads  status commands to read, bit n for command n
 //
-// The one callback slot a driver has belongs to the incoming data: a timer set
-// with callback::set would make the runtime drop data that arrives meanwhile.
-// So time is kept by the activations, once a second, and tcp::send is told not
-// to report back.
+// Time is kept by the activations, once a second. tcp::send is told not to report
+// back: a frame that was not sent shows as a missing answer.
 //
 // A connection that dropped is reopened by the runtime without a word, and the
 // module does not remember the subscription. It is therefore renewed on every

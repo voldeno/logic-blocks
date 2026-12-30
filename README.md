@@ -241,10 +241,13 @@ Tapo bulbs over KLAP.
 
 ### Connections that stay open
 
-A driver has a single callback slot, and data arriving on a `tcp::*` connection
-uses it. A driver that keeps a connection must not call `callback::set`; it keeps
-time by its scheduled activations. It should also send with `tcp::send(data, "")`,
-where the empty name means that no report of the sending is wanted.
+A block or a driver can keep a `tcp::*` connection and use `callback::set` at the
+same time. The timer and the connection are independent: data is delivered while a
+timer is pending, and `callback::clear` stops the timer only. The same goes for the
+answers of `http::call`, `klap::call` and `tcp::oneshot`. Runs of one block never
+overlap, so neither has to guard its state against the other.
+
+`tcp::send(data, "")`, with an empty callback name, asks for no report of the sending.
 
 ## Gateways and the blocks bound to them
 
