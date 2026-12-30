@@ -96,6 +96,11 @@
       "description": "Strefy, w których zostało mniej niż 10 s na wyjście"
     },
     {
+      "id": "drv_reached",
+      "name": "Moduł osiągalny",
+      "description": "Udało się połączyć z modułem"
+    },
+    {
       "id": "drv_escape",
       "name": "Bajt specjalny",
       "description": "Ostatni odebrany bajt był bajtem specjalnym"

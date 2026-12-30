@@ -61,7 +61,7 @@
     {
       "id": "fault",
       "name": "Usterka",
-      "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą, 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1000 - nieskonfigurowana implementacja, 1001 - brak lub błędny kod użytkownika, 1002 - brak odpowiedzi na polecenie, 1003 - zbyt wiele poleceń naraz, 1102 - nie podano stref; pozostałe wartości pochodzą z centrali"
+      "description": "0 - wszystko działa. Połączenie: 1010 - brak połączenia z modułem (adres, port, sieć), 1011 - moduł łączy się, ale nie odpowiada (np. włączone szyfrowanie integracji), 1012 - moduł zajęty przez innego klienta, 1013 - utrata łączności, 1014 - niepełny odczyt stanów. Polecenia: 1 - nieznany kod, 17 i 18 - nie można uzbroić, 1001 - brak lub błędny kod, 1002 - brak odpowiedzi, 1003 - zbyt wiele poleceń. Konfiguracja: 1000 - implementacja, 1102 - strefy. Inne wartości pochodzą z centrali"
     }
   ],
   "config": [

@@ -133,6 +133,11 @@
       "default": "0"
     },
     {
+      "id": "drv_reached",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
       "id": "drv_escape",
       "type": "BOOLEAN",
       "default": "false"

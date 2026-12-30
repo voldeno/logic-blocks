@@ -61,7 +61,7 @@
     {
       "id": "fault",
       "name": "Fault",
-      "description": "0 when all is well, -1 when the panel cannot be reached, 1 - unknown user code, 17 and 18 - cannot arm, 1000 - implementation not configured, 1001 - wrong or missing user code, 1002 - no answer to the command, 1003 - too many commands at once, 1102 - no partitions configured; other values come from the panel"
+      "description": "0 - all is well. Connection: 1010 - cannot reach the module (address, port, network), 1011 - the module connects but does not answer (e.g. encrypted integration), 1012 - module busy with another client, 1013 - connection lost, 1014 - states read in part. Commands: 1 - unknown code, 17 and 18 - cannot arm, 1001 - wrong or missing code, 1002 - no answer, 1003 - too many commands. Configuration: 1000 - implementation, 1102 - partitions. Other values come from the panel"
     }
   ],
   "config": [

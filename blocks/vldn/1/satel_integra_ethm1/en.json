@@ -96,6 +96,11 @@
       "description": "Partitions with less than 10 s of the exit delay left"
     },
     {
+      "id": "drv_reached",
+      "name": "Module reached",
+      "description": "A connection to the module was made"
+    },
+    {
       "id": "drv_escape",
       "name": "Escape byte",
       "description": "The last received byte was an escape"

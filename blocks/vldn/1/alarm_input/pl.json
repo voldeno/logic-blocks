@@ -31,7 +31,7 @@
     {
       "id": "fault",
       "name": "Usterka",
-      "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą, 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1002 - brak odpowiedzi na polecenie, 1100 - nie wybrano centrali, 1101 - brak takiego numeru w centrali; pełna lista jest w opisie bloku centrali"
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą (przyczynę podaje usterka bloku centrali), 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1002 - brak odpowiedzi na polecenie, 1100 - nie wybrano centrali, 1101 - brak takiego numeru w centrali; pełna lista jest w opisie bloku centrali"
     }
   ],
   "config": [

@@ -17,8 +17,10 @@
 //   drv_wait   command waiting for its answer, -1 when none
 //   drv_reads  status commands to read, bit n for command n
 //
-// Time is kept by the activations, once a second. tcp::send is told not to report
-// back: a frame that was not sent shows as a missing answer.
+// Time is kept by the activations, once a second. Only the first frame asks for a
+// report of its sending: it tells a module that cannot be reached from one that
+// can, but does not answer. Later a frame that was not sent shows as a missing
+// answer.
 //
 // A connection that dropped is reopened by the runtime without a word, and the
 // module does not remember the subscription. It is therefore renewed on every
@@ -125,7 +127,11 @@ fn send(data) {
     array::append(frame, 0x0D)
     state::set("drv_wait", array::get_at(data, 0))
     state::set("drv_started", time::uptime())
-    tcp::send(frame, "")
+    if (state::get("drv_phase") == 1) {
+        tcp::send(frame, "on_sent")
+    } else {
+        tcp::send(frame, "")
+    }
 }
 
 fn crc_ok(frame) {
@@ -392,6 +398,9 @@ extern fn panel_input_bypass(number, on) {
 
 fn disconnect(fault) {
     tcp::close()
+    if (state::get("unit_fault") != fault) {
+        std::print(str::fmt("satel {}: disconnected, phase {}, fault {}", config::get("host"), state::get("drv_phase"), fault))
+    }
     if (state::get("drv_wait") >= 0x80) {
         report(state::get("drv_cmd"), state::get("drv_target"), -1)
     }
@@ -411,7 +420,26 @@ fn disconnect(fault) {
     return changed + set_unit("unit_fault", fault)
 }
 
+// Why the module does not answer, as far as it can be told.
+fn silence() {
+    if (state::get("drv_phase") == 3) {
+        return 1013
+    }
+    if (state::get("drv_reached")) {
+        return 1011
+    }
+    return 1010
+}
+
+extern fn on_sent(result) {
+    if (result == 0) {
+        state::set("drv_reached", true)
+    }
+    return 0
+}
+
 fn connect() {
+    state::set("drv_reached", false)
     state::set("drv_rx", array::new())
     state::set("drv_escape", false)
     state::set("drv_in_frame", false)
@@ -429,6 +457,7 @@ fn connect() {
 }
 
 fn start_running() {
+    std::print(str::fmt("satel {}: module answers, reading states", config::get("host")))
     state::set("drv_phase", 3)
     state::set("drv_missed", 0)
     state::set("drv_subscribe", true)
@@ -443,7 +472,7 @@ fn stop_push() {
 }
 
 extern fn on_closed() {
-    return disconnect(-1)
+    return disconnect(silence())
 }
 
 // ---- answers ----
@@ -462,6 +491,22 @@ fn bytes_of(mask) {
     data = array::new()
     append_mask(data, mask)
     return data
+}
+
+fn mark_seen(cmd) {
+    changed = 0
+    seen = state::get("drv_seen") | (1 shl cmd)
+    state::set("drv_seen", seen)
+    // Connected means the whole picture is known: a block must not take an input
+    // that was not read yet for an inactive one.
+    if (!state::get("unit_connected")) {
+        if (seen == wanted()) {
+            gateway::publish("online", 0, true)
+            changed = changed + set_unit("unit_connected", true)
+            changed = changed + set_unit("unit_fault", 0)
+        }
+    }
+    return changed
 }
 
 fn on_status(cmd, frame) {
@@ -520,18 +565,7 @@ fn on_status(cmd, frame) {
             changed = set_unit("unit_fire", mask_of(frame))
         }
     }
-    seen = state::get("drv_seen") | (1 shl cmd)
-    state::set("drv_seen", seen)
-    // Connected means the whole picture is known: a block must not take an input
-    // that was not read yet for an inactive one.
-    if (!state::get("unit_connected")) {
-        if (seen == wanted()) {
-            gateway::publish("online", 0, true)
-            changed = changed + set_unit("unit_connected", true)
-            changed = changed + set_unit("unit_fault", 0)
-        }
-    }
-    return changed
+    return changed + mark_seen(cmd)
 }
 
 fn on_frame(frame) {
@@ -584,6 +618,11 @@ fn on_frame(frame) {
         if (wait >= 0x80) {
             state::set("drv_wait", -1)
         }
+        if (wait >= 0 and wait <= 0x25 and wait != 0x1A and !state::get("unit_connected")) {
+            // This panel has no such state, so there is nothing to wait for.
+            state::set("drv_wait", -1)
+            return mark_seen(wait)
+        }
         // "Accepted" can be followed by the actual outcome, which then arrives
         // with nothing waiting and belongs to the last command.
         if (wait >= 0x80 or wait < 0) {
@@ -614,6 +653,12 @@ fn on_frame(frame) {
 
 // 0xFE 0xFE starts a frame, 0xFE 0x0D ends it and 0xFE 0xF0 stands for a 0xFE in it.
 extern fn on_data(bytes) {
+    // "Busy!" in plain text: the module serves one integration client at a time.
+    if (state::get("drv_phase") != 3 and array::len(bytes) >= 4) {
+        if (array::get_at(bytes, 0) == 0x42 and array::get_at(bytes, 1) == 0x75 and array::get_at(bytes, 2) == 0x73) {
+            return disconnect(1012)
+        }
+    }
     rx = state::get("drv_rx")
     escape = state::get("drv_escape")
     in_frame = state::get("drv_in_frame")
@@ -671,7 +716,7 @@ fn on_timeout(wait) {
         return 0
     }
     if (phase == 2) {
-        return disconnect(-1)
+        return disconnect(silence())
     }
     changed = 0
     if (wait >= 0x80) {
@@ -683,7 +728,7 @@ fn on_timeout(wait) {
     missed = state::get("drv_missed") + 1
     state::set("drv_missed", missed)
     if (missed >= 3) {
-        return changed + disconnect(-1)
+        return changed + disconnect(silence())
     }
     return changed
 }
@@ -716,6 +761,11 @@ extern fn std::on_activation() {
             state::set("drv_reads", state::get("drv_reads") | (1 shl 0x1A))
             if (state::get("drv_push")) {
                 state::set("drv_subscribe", true)
+            }
+            if (!state::get("unit_connected")) {
+                // Ask one by one for what the module did not send.
+                state::set("drv_reads", state::get("drv_reads") | (wanted() xor state::get("drv_seen")))
+                changed = changed + set_unit("unit_fault", 1014)
             }
         }
         if (!state::get("drv_push")) {

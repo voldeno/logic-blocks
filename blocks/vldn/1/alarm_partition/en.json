@@ -71,7 +71,7 @@
     {
       "id": "fault",
       "name": "Fault",
-      "description": "0 when all is well, -1 when the panel cannot be reached, 1 - unknown user code, 17 and 18 - cannot arm, 1002 - no answer to the command, 1100 - no panel picked; the full list is in the documentation of the alarm panel block"
+      "description": "0 when all is well, -1 when the panel cannot be reached (the fault of the panel block says why), 1 - unknown user code, 17 and 18 - cannot arm, 1002 - no answer to the command, 1100 - no panel picked; the full list is in the documentation of the alarm panel block"
     }
   ],
   "config": [
