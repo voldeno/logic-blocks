@@ -1,5 +1,5 @@
 {
-  "description": "Temperature and humidity of one place, from a sensor wired to a module, wireless, or connected to the inputs.",
+  "description": "Temperature, humidity and CO2 of one place, from a sensor wired to a module, wireless, or connected to the inputs.",
   "inputs": [
     {
       "id": "temperature",
@@ -10,6 +10,11 @@
       "id": "humidity",
       "name": "Humidity",
       "description": "Humidity from any other block, for sensors without an implementation"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "CO2 concentration from any other block, for sensors without an implementation"
     }
   ],
   "outputs": [
@@ -32,6 +37,11 @@
       "id": "fault",
       "name": "Fault",
       "description": "0 when all is well, -1 when the sensor cannot be reached, 1005 - device unknown to the hub, 1100 - no panel or hub picked, 1101 - no such input in the panel, 1102 - no device configured"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "Measured CO2 concentration, -1 when not known or not measured"
     }
   ],
   "config": [
@@ -58,6 +68,11 @@
       "id": "unit_humidity",
       "name": "Reported humidity",
       "description": "Humidity reported by the implementation, -1 when not known"
+    },
+    {
+      "id": "unit_co2",
+      "name": "Reported CO2",
+      "description": "CO2 concentration reported by the implementation, -1 when not known"
     },
     {
       "id": "unit_low_battery",

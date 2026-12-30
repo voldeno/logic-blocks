@@ -24,5 +24,8 @@ extern fn register::on_change(slot, value) {
     if (slot == "humidity") {
         return set_unit("unit_humidity", scaled(value, config::get("hum_scale"), config::get("hum_offset")))
     }
+    if (slot == "co2") {
+        return set_unit("unit_co2", scaled(value, config::get("co2_scale"), config::get("co2_offset")))
+    }
     return 0
 }

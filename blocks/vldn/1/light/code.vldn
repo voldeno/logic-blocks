@@ -102,6 +102,11 @@ fn changed(power, brightness, color_mode, color_temp, hue, saturation) {
     if (state::get("sent_power") != power) {
         return true
     }
+    // Something else switched the lamp since: asking for the same power again counts.
+    unit_power = state::get("unit_power")
+    if (input::channel() == "power" and unit_power >= 0 and (unit_power != 0) != power) {
+        return true
+    }
     if (state::get("sent_brightness") != brightness) {
         return true
     }

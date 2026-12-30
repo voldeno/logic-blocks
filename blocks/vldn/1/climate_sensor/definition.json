@@ -17,6 +17,13 @@
       "type": "NUMBER",
       "unit": "%",
       "default": "-1.0"
+    },
+    {
+      "id": "co2",
+      "abbrev": "CO2",
+      "type": "NUMBER",
+      "unit": "ppm",
+      "default": "-1.0"
     }
   ],
   "outputs": [
@@ -45,6 +52,13 @@
       "abbrev": "F",
       "type": "NUMBER",
       "default": "0"
+    },
+    {
+      "id": "co2",
+      "abbrev": "CO2",
+      "type": "NUMBER",
+      "unit": "ppm",
+      "default": "-1.0"
     }
   ],
   "config": [
@@ -75,6 +89,12 @@
       "id": "unit_humidity",
       "type": "NUMBER",
       "unit": "%",
+      "default": "-1.0"
+    },
+    {
+      "id": "unit_co2",
+      "type": "NUMBER",
+      "unit": "ppm",
       "default": "-1.0"
     },
     {

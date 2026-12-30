@@ -1,5 +1,5 @@
 {
-  "description": "Temperatura i wilgotność w jednym miejscu, z czujnika podłączonego do modułu, bezprzewodowego lub podanego na wejścia.",
+  "description": "Temperatura, wilgotność i CO2 w jednym miejscu, z czujnika podłączonego do modułu, bezprzewodowego lub podanego na wejścia.",
   "inputs": [
     {
       "id": "temperature",
@@ -10,6 +10,11 @@
       "id": "humidity",
       "name": "Wilgotność",
       "description": "Wilgotność z dowolnego innego bloku, dla czujników bez implementacji"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "Stężenie CO2 z dowolnego innego bloku, dla czujników bez implementacji"
     }
   ],
   "outputs": [
@@ -32,6 +37,11 @@
       "id": "fault",
       "name": "Usterka",
       "description": "0, gdy wszystko działa, -1 przy braku łączności z czujnikiem, 1005 - hub nie zna urządzenia, 1100 - nie wybrano centrali lub huba, 1101 - brak takiego wejścia w centrali, 1102 - nie podano urządzenia"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "Zmierzone stężenie CO2, -1 gdy nieznane lub niemierzone"
     }
   ],
   "config": [
@@ -58,6 +68,11 @@
       "id": "unit_humidity",
       "name": "Zgłoszona wilgotność",
       "description": "Wilgotność zgłoszona przez implementację, -1 gdy nieznana"
+    },
+    {
+      "id": "unit_co2",
+      "name": "Zgłoszone CO2",
+      "description": "Stężenie CO2 zgłoszone przez implementację, -1 gdy nieznane"
     },
     {
       "id": "unit_low_battery",

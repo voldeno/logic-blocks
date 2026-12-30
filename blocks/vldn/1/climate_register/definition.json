@@ -214,6 +214,25 @@
           ]
         }
       ]
+    },
+    {
+      "id": "co2",
+      "required": false,
+      "ioRegisterFilters": [
+        {
+          "moduleId": 5,
+          "registerIds": [
+            10,
+            11,
+            12,
+            13,
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      ]
     }
   ],
   "config": [
@@ -237,6 +256,17 @@
       "id": "hum_offset",
       "type": "NUMBER",
       "unit": "%",
+      "default": "0"
+    },
+    {
+      "id": "co2_scale",
+      "type": "NUMBER",
+      "default": "1"
+    },
+    {
+      "id": "co2_offset",
+      "type": "NUMBER",
+      "unit": "ppm",
       "default": "0"
     }
   ],

@@ -191,6 +191,11 @@ to a module register, picked in the editor like for an output block. Calling
 function returns successfully; a function that does not call it writes nothing.
 `blocks/vldn/1/relay_light` switches a lamp on a module relay this way.
 
+When the implementation declares `extern fn register::on_change(slot, value)`, it
+is also called whenever the module reports a value of that register, with
+`"default"` as the slot, whoever changed it. The implementation's own writes come
+back this way too, so it should return `0` when nothing is new.
+
 ### Implementations that read registers
 
 An implementation reads module registers through named slots, whatever its
@@ -207,6 +212,7 @@ A value arriving from the module calls `extern fn register::on_change(slot,
 value)`, whose return value means the same as a completion's (see below). The
 value is what the module sent: 0 or 1 for binary inputs, the reading times 1000
 for the others. The locale files name the slots in a `registers` list.
+The id `default` is reserved for the register an implementation writes.
 `blocks/vldn/1/climate_register` is an example.
 
 ### Devices that answer later

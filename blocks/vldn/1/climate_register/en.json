@@ -1,5 +1,5 @@
 {
-  "description": "Reads temperature and humidity sensors wired to modules, 1-wire or analog.",
+  "description": "Reads temperature, humidity and CO2 sensors wired to modules, 1-wire or analog.",
   "inputs": [],
   "outputs": [],
   "registers": [
@@ -12,6 +12,11 @@
       "id": "humidity",
       "name": "Humidity",
       "description": "Module register with the humidity, if it is measured"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "Module register with the CO2 concentration, if it is measured"
     }
   ],
   "config": [
@@ -33,6 +38,16 @@
     {
       "id": "hum_offset",
       "name": "Humidity offset",
+      "description": "Added after scaling"
+    },
+    {
+      "id": "co2_scale",
+      "name": "CO2 scale",
+      "description": "The register value is multiplied by this, e.g. 200 for a 0-10 V sensor of 0-2000 ppm"
+    },
+    {
+      "id": "co2_offset",
+      "name": "CO2 offset",
       "description": "Added after scaling"
     }
   ],
