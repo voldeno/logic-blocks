@@ -1,0 +1,35 @@
+{
+  "description": "Reads the contacts of a door or a window wired to binary inputs of modules.",
+  "inputs": [],
+  "outputs": [],
+  "registers": [
+    {
+      "id": "open",
+      "name": "Open",
+      "description": "Module input with the opening contact"
+    },
+    {
+      "id": "tilted",
+      "name": "Tilted",
+      "description": "Module input with the tilt contact, if there is one"
+    },
+    {
+      "id": "locked",
+      "name": "Locked",
+      "description": "Module input with the lock contact, if there is one"
+    }
+  ],
+  "config": [
+    {
+      "id": "invert_contacts",
+      "name": "Contacts closed when shut",
+      "description": "Set when the opening and tilt contacts are closed while the window is shut, as reed switches usually are"
+    },
+    {
+      "id": "invert_lock",
+      "name": "Lock contact inverted",
+      "description": "Set when the lock contact is closed while unlocked"
+    }
+  ],
+  "state": []
+}

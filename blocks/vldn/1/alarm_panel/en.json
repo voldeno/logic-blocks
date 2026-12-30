@@ -1,0 +1,128 @@
+{
+  "description": "An alarm control panel. Holds the connection to the panel, through the attached implementation, for all the partition, input, output and sensor blocks bound to it, and arms and disarms the panel as a whole.",
+  "inputs": [
+    {
+      "id": "arm",
+      "name": "Arm",
+      "description": "Arms fully on a rising edge"
+    },
+    {
+      "id": "arm_stay",
+      "name": "Arm stay",
+      "description": "Arms with people inside on a rising edge"
+    },
+    {
+      "id": "disarm",
+      "name": "Disarm",
+      "description": "Disarms on a rising edge"
+    },
+    {
+      "id": "clear_alarm",
+      "name": "Clear alarm",
+      "description": "Silences and clears the alarm on a rising edge"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "armed",
+      "name": "Armed",
+      "description": "High when all the configured partitions are armed"
+    },
+    {
+      "id": "partially_armed",
+      "name": "Partially armed",
+      "description": "High when only some of the configured partitions are armed"
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "description": "High when any partition is in alarm"
+    },
+    {
+      "id": "fire",
+      "name": "Fire alarm",
+      "description": "High when any partition is in fire alarm"
+    },
+    {
+      "id": "tamper",
+      "name": "Tamper",
+      "description": "High when any input is tampered with"
+    },
+    {
+      "id": "trouble",
+      "name": "Trouble",
+      "description": "High when the panel reports a trouble"
+    },
+    {
+      "id": "connected",
+      "name": "Connected",
+      "description": "High while the panel answers"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 when all is well, -1 when the panel cannot be reached, 1 - unknown user code, 17 and 18 - cannot arm, 1000 - implementation not configured, 1001 - wrong or missing user code, 1002 - no answer to the command, 1003 - too many commands at once, 1102 - no partitions configured; other values come from the panel"
+    }
+  ],
+  "config": [
+    {
+      "id": "partitions",
+      "name": "Partitions",
+      "description": "Numbers of the partitions this block arms and disarms as a whole, separated by commas, for example 1, 2, 3"
+    }
+  ],
+  "ui": [
+    {
+      "id": "pin_to_disarm",
+      "name": "PIN to disarm",
+      "description": "The app asks for the PIN before it disarms"
+    }
+  ],
+  "state": [
+    {
+      "id": "invoke_rc",
+      "name": "Command result",
+      "description": "What the implementation returned for the last command"
+    },
+    {
+      "id": "unit_result",
+      "name": "Outcome of the command",
+      "description": "What the panel made of the last command"
+    },
+    {
+      "id": "unit_armed",
+      "name": "Armed partitions",
+      "description": "Armed partitions, one bit each"
+    },
+    {
+      "id": "unit_alarm",
+      "name": "Partitions in alarm",
+      "description": "Partitions in alarm, one bit each"
+    },
+    {
+      "id": "unit_fire",
+      "name": "Partitions in fire alarm",
+      "description": "Partitions in fire alarm, one bit each"
+    },
+    {
+      "id": "unit_tamper",
+      "name": "Reported tamper",
+      "description": "Tamper reported by the implementation"
+    },
+    {
+      "id": "unit_trouble",
+      "name": "Reported trouble",
+      "description": "Trouble reported by the implementation"
+    },
+    {
+      "id": "unit_connected",
+      "name": "Panel connected",
+      "description": "Whether the implementation has contact with the panel"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Reported fault",
+      "description": "Fault reported by the implementation"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+{
+  "description": "Odczytuje czujnik ruchu podłączony do wejścia binarnego modułu.",
+  "inputs": [],
+  "outputs": [],
+  "registers": [
+    {
+      "id": "motion",
+      "name": "Ruch",
+      "description": "Wejście modułu, do którego podłączony jest czujnik"
+    }
+  ],
+  "config": [
+    {
+      "id": "inverted",
+      "name": "Odwrócony",
+      "description": "Zaznacz dla czujnika, który przy ruchu rozwiera styk"
+    }
+  ],
+  "state": []
+}

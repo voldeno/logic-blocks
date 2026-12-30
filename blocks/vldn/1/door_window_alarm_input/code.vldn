@@ -1,0 +1,65 @@
+// Door, window : Alarm panel inputs - implementation of the door_window block.
+//
+// Reads contacts wired to an alarm panel, over the connection the alarm_panel
+// block already has. Works with every panel that block has a driver for. Contacts
+// that are not there have the input number 0.
+
+// 1 when the reading differs from the one the block already has.
+fn set_unit(id, value) {
+    if (state::get(id) == value) {
+        return 0
+    }
+    state::set(id, value)
+    return 1
+}
+
+// 1 active, 0 not, -1 no such input configured, -2 the panel does not have it.
+fn read(n) {
+    if (n < 1) {
+        return -1
+    }
+    active = gateway::read("i.active", n, "")
+    if (active == "") {
+        return -2
+    }
+    return math::int(active)
+}
+
+fn tampered(n) {
+    if (n < 1) {
+        return false
+    }
+    return gateway::read("i.tamper", n, false)
+}
+
+extern fn gateway::on_update() {
+    open_input = math::int(config::get("open_input"))
+    tilt_input = math::int(config::get("tilt_input"))
+    lock_input = math::int(config::get("lock_input"))
+    online = gateway::read("online", 0, false)
+    open = read(open_input)
+    tilted = read(tilt_input)
+    locked = read(lock_input)
+    open_tamper = tampered(open_input)
+    tilt_tamper = tampered(tilt_input)
+    lock_tamper = tampered(lock_input)
+
+    if (config::get("panel") == "") {
+        return set_unit("unit_fault", 1100)
+    }
+    if (!online) {
+        return set_unit("unit_fault", -1)
+    }
+    if (open == -2 or tilted == -2 or locked == -2) {
+        return set_unit("unit_fault", 1101)
+    }
+    // A lock contact is usually wired to alarm when the lock is open.
+    if (locked >= 0 and config::get("lock_active") == 0) {
+        locked = 1 - locked
+    }
+    changed = set_unit("unit_open", open)
+    changed = changed + set_unit("unit_tilted", tilted)
+    changed = changed + set_unit("unit_locked", locked)
+    changed = changed + set_unit("unit_tamper", open_tamper or tilt_tamper or lock_tamper)
+    return changed + set_unit("unit_fault", 0)
+}

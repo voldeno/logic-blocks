@@ -1,0 +1,46 @@
+{
+  "name": "Motion sensor : Alarm input",
+  "group": "driver",
+  "interface": {
+    "provider": "vldn",
+    "version": 1,
+    "name": "motion_sensor"
+  },
+  "config": [
+    {
+      "id": "panel",
+      "type": "BLOCK_REF",
+      "interface": {
+        "provider": "vldn",
+        "version": 1,
+        "name": "alarm_panel"
+      },
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "input",
+      "type": "NUMBER",
+      "default": "1",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 256
+          }
+        ]
+      }
+    }
+  ],
+  "state": []
+}

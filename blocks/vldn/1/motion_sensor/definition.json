@@ -1,0 +1,100 @@
+{
+  "name": "Motion sensor",
+  "group": "process",
+  "abstract": true,
+  "widget": true,
+  "inputs": [
+    {
+      "id": "source",
+      "abbrev": "S",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "motion",
+      "abbrev": "M",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "presence",
+      "abbrev": "P",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "tamper",
+      "abbrev": "TMP",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "low_battery",
+      "abbrev": "LB",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fault",
+      "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ],
+  "config": [
+    {
+      "id": "hold_time",
+      "type": "NUMBER",
+      "unit": "s",
+      "default": "60",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          }
+        ]
+      }
+    }
+  ],
+  "ui": [
+    {
+      "id": "kind",
+      "type": "ENUM",
+      "values": [
+        "Motion",
+        "Presence"
+      ],
+      "default": "0"
+    }
+  ],
+  "state": [
+    {
+      "id": "last_motion",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_motion",
+      "type": "NUMBER",
+      "default": "-1"
+    },
+    {
+      "id": "unit_tamper",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_low_battery",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_fault",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ]
+}

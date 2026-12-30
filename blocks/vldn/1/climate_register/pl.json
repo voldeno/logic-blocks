@@ -1,0 +1,40 @@
+{
+  "description": "Odczytuje czujniki temperatury i wilgotności podłączone do modułów, 1-wire lub analogowe.",
+  "inputs": [],
+  "outputs": [],
+  "registers": [
+    {
+      "id": "temperature",
+      "name": "Temperatura",
+      "description": "Rejestr modułu z temperaturą"
+    },
+    {
+      "id": "humidity",
+      "name": "Wilgotność",
+      "description": "Rejestr modułu z wilgotnością, jeżeli jest mierzona"
+    }
+  ],
+  "config": [
+    {
+      "id": "temp_scale",
+      "name": "Skala temperatury",
+      "description": "Mnożnik wartości rejestru"
+    },
+    {
+      "id": "temp_offset",
+      "name": "Przesunięcie temperatury",
+      "description": "Wartość dodawana po przeskalowaniu"
+    },
+    {
+      "id": "hum_scale",
+      "name": "Skala wilgotności",
+      "description": "Mnożnik wartości rejestru"
+    },
+    {
+      "id": "hum_offset",
+      "name": "Przesunięcie wilgotności",
+      "description": "Wartość dodawana po przeskalowaniu"
+    }
+  ],
+  "state": []
+}

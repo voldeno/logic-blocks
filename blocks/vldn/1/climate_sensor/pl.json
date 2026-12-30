@@ -1,0 +1,73 @@
+{
+  "description": "Temperatura i wilgotność w jednym miejscu, z czujnika podłączonego do modułu, bezprzewodowego lub podanego na wejścia.",
+  "inputs": [
+    {
+      "id": "temperature",
+      "name": "Temperatura",
+      "description": "Temperatura z dowolnego innego bloku, dla czujników bez implementacji"
+    },
+    {
+      "id": "humidity",
+      "name": "Wilgotność",
+      "description": "Wilgotność z dowolnego innego bloku, dla czujników bez implementacji"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "temperature",
+      "name": "Temperatura",
+      "description": "Zmierzona temperatura, -1000 gdy nieznana"
+    },
+    {
+      "id": "humidity",
+      "name": "Wilgotność",
+      "description": "Zmierzona wilgotność względna, -1 gdy nieznana lub niemierzona"
+    },
+    {
+      "id": "low_battery",
+      "name": "Słaba bateria",
+      "description": "Stan wysoki, gdy bateria czujnika wymaga wymiany"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z czujnikiem, 1005 - hub nie zna urządzenia, 1100 - nie wybrano centrali lub huba, 1101 - brak takiego wejścia w centrali, 1102 - nie podano urządzenia"
+    }
+  ],
+  "config": [
+    {
+      "id": "temp_offset",
+      "name": "Korekta temperatury",
+      "description": "Wartość dodawana do zmierzonej temperatury"
+    }
+  ],
+  "ui": [
+    {
+      "id": "decimals",
+      "name": "Miejsca po przecinku",
+      "description": "Liczba miejsc po przecinku pokazywanych w aplikacji"
+    }
+  ],
+  "state": [
+    {
+      "id": "unit_temperature",
+      "name": "Zgłoszona temperatura",
+      "description": "Temperatura zgłoszona przez implementację, -1000 gdy nieznana"
+    },
+    {
+      "id": "unit_humidity",
+      "name": "Zgłoszona wilgotność",
+      "description": "Wilgotność zgłoszona przez implementację, -1 gdy nieznana"
+    },
+    {
+      "id": "unit_low_battery",
+      "name": "Zgłoszona słaba bateria",
+      "description": "Słaba bateria zgłoszona przez implementację"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Zgłoszona usterka",
+      "description": "Usterka zgłoszona przez implementację"
+    }
+  ]
+}

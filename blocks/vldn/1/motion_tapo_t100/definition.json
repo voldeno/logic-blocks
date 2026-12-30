@@ -1,0 +1,41 @@
+{
+  "name": "Motion sensor : Tapo T100",
+  "group": "driver",
+  "interface": {
+    "provider": "vldn",
+    "version": 1,
+    "name": "motion_sensor"
+  },
+  "config": [
+    {
+      "id": "hub",
+      "type": "BLOCK_REF",
+      "interface": {
+        "provider": "vldn",
+        "version": 1,
+        "name": "tapo_hub"
+      },
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "device",
+      "type": "STRING",
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    }
+  ],
+  "state": []
+}

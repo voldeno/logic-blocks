@@ -1,0 +1,80 @@
+{
+  "description": "A TP-Link Tapo hub (H100, H200). Reads all the sensors paired with it at once, for the motion, door and window, and climate sensor blocks bound to it.",
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "connected",
+      "name": "Connected",
+      "description": "High while the hub answers"
+    },
+    {
+      "id": "devices",
+      "name": "Devices",
+      "description": "Number of devices paired with the hub"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 when all is well, -1 when the hub cannot be reached, 1000 - not configured, 1001 - wrong credentials, 1002 - not a Tapo hub, 1003 - the hub keeps dropping the session, 1004 - the hub rejected the request"
+    }
+  ],
+  "config": [
+    {
+      "id": "host",
+      "name": "Address",
+      "description": "Address of the hub in the local network"
+    },
+    {
+      "id": "email",
+      "name": "Email",
+      "description": "Email of the Tapo account, case sensitive"
+    },
+    {
+      "id": "password",
+      "name": "Password",
+      "description": "Password of the Tapo account"
+    },
+    {
+      "id": "refresh_interval",
+      "name": "Refresh interval",
+      "description": "How often the sensors are read, in seconds"
+    }
+  ],
+  "state": [
+    {
+      "id": "in_flight",
+      "name": "Request pending",
+      "description": "A request waits for its answer"
+    },
+    {
+      "id": "request_started",
+      "name": "Request sent at",
+      "description": "Uptime in milliseconds when the pending request was sent"
+    },
+    {
+      "id": "page_start",
+      "name": "Page",
+      "description": "Index of the first device on the page being read"
+    },
+    {
+      "id": "seen",
+      "name": "Devices found",
+      "description": "Devices found in the reading under way"
+    },
+    {
+      "id": "known",
+      "name": "Known devices",
+      "description": "Devices found in the last complete reading"
+    },
+    {
+      "id": "last_activation_ts",
+      "name": "Last refresh",
+      "description": "Timestamp of the last refresh in seconds since epoch"
+    },
+    {
+      "id": "next_activation_ts",
+      "name": "Next refresh",
+      "description": "Timestamp of the next refresh in seconds since epoch"
+    }
+  ]
+}

@@ -1,0 +1,114 @@
+{
+  "name": "Tapo hub",
+  "group": "input",
+  "ioType": "scheduler",
+  "outputs": [
+    {
+      "id": "connected",
+      "abbrev": "C",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "devices",
+      "abbrev": "D",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "fault",
+      "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ],
+  "config": [
+    {
+      "id": "host",
+      "type": "STRING",
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "email",
+      "type": "STRING",
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "password",
+      "type": "STRING",
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "refresh_interval",
+      "type": "NUMBER",
+      "unit": "s",
+      "default": "5",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          }
+        ]
+      }
+    }
+  ],
+  "state": [
+    {
+      "id": "in_flight",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "request_started",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "page_start",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "seen",
+      "type": "ARRAY",
+      "default": ""
+    },
+    {
+      "id": "known",
+      "type": "ARRAY",
+      "default": ""
+    },
+    {
+      "id": "last_activation_ts",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "next_activation_ts",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ]
+}

@@ -1,0 +1,41 @@
+{
+  "description": "Shows one output of an alarm panel and, if the panel allows it, switches it.",
+  "inputs": [
+    {
+      "id": "state",
+      "name": "State",
+      "description": "Switches the output when it changes. Works only for outputs the panel lets the user control."
+    }
+  ],
+  "outputs": [
+    {
+      "id": "state",
+      "name": "State",
+      "description": "State of the output as reported by the panel"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 when all is well, -1 when the panel cannot be reached, 1 - unknown user code, 17 and 18 - cannot arm, 1002 - no answer to the command, 1100 - no panel picked, 1101 - no such number in the panel; the full list is in the documentation of the alarm panel block"
+    }
+  ],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Alarm panel",
+      "description": "The alarm panel block this one belongs to"
+    },
+    {
+      "id": "number",
+      "name": "Number",
+      "description": "Number of the output in the panel"
+    }
+  ],
+  "state": [
+    {
+      "id": "wanted",
+      "name": "Last request",
+      "description": "Last state asked for, -1 when none"
+    }
+  ]
+}

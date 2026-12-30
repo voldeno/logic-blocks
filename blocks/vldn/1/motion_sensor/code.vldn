@@ -1,0 +1,52 @@
+// Motion sensor - abstract block, one motion or presence detector.
+//
+// Looks the same whatever the detector is wired to. The source is either an
+// implementation (an alarm panel input, a module register, a Tapo T100) or a wire
+// to the source input, for everything there is no implementation for. With both,
+// motion is what either of them sees.
+//
+// The implementation declares no functions. It reports through this block's state
+// and returns non-zero from the run that changed it:
+//   unit_motion       1 motion, 0 none, -1 not known yet
+//   unit_tamper       the detector is tampered with
+//   unit_low_battery
+//   unit_fault        0, or why the detector cannot be read
+// When the detector cannot be read it must set unit_motion to 0, so that presence
+// does not hang on a detector that is gone.
+//
+// Faults of the bundled implementations:
+//   -1    the detector, or the panel or hub it belongs to, cannot be reached
+//   1100  no panel or hub picked
+//   1101  the panel has no input of this number
+//   1102  no device configured
+//   1005  the hub does not know the device
+
+fn publish() {
+    motion = input::get("source") or state::get("unit_motion") == 1
+    if (motion != state::get("last_motion")) {
+        state::set("last_motion", motion)
+        callback::clear()
+        hold = math::int(config::get("hold_time") * 1000)
+        if (motion) {
+            output::set("presence", true)
+        } else if (hold > 0) {
+            callback::set(hold, "on_hold_end")
+        } else {
+            output::set("presence", false)
+        }
+    }
+    output::set("motion", motion)
+    output::set("tamper", state::get("unit_tamper"))
+    output::set("low_battery", state::get("unit_low_battery"))
+    output::set("fault", state::get("unit_fault"))
+}
+
+extern fn on_hold_end() {
+    output::set("presence", false)
+}
+
+extern fn std::on_driver_update() {
+    publish()
+}
+
+publish()

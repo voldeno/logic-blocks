@@ -1,0 +1,729 @@
+// Alarm panel - Satel Integra driver for the ETHM-1 / ETHM-1 Plus module.
+//
+// Implements vldn:alarm_panel:1 over the integration protocol of the module
+// ("INT-RS / ETHM-1 short technical description", function 2), unencrypted. The
+// connection stays open: the module sends every change by itself once asked to
+// with the 0x7F command. A module that does not know that form of the command is
+// polled instead, for the list of what changed and then for the changed parts.
+//
+// The module wants its commands one at a time, so whatever is to be sent waits
+// until the previous answer came or 3 seconds passed. Control commands go
+// first, then the subscription, then status reads.
+//
+//   drv_phase  0 disconnected
+//              1 asked for the module version (0x7C)
+//              2 asked for the panel type (0x7E)
+//              3 running
+//   drv_wait   command waiting for its answer, -1 when none
+//   drv_reads  status commands to read, bit n for command n
+//
+// The one callback slot a driver has belongs to the incoming data: a timer set
+// with callback::set would make the runtime drop data that arrives meanwhile.
+// So time is kept by the activations, once a second, and tcp::send is told not
+// to report back.
+//
+// A connection that dropped is reopened by the runtime without a word, and the
+// module does not remember the subscription. It is therefore renewed on every
+// keepalive, which also makes the module send its complete state again.
+
+// Status commands this driver reads. 0x1A (clock and troubles) is asked for on
+// the keepalive only, since the clock in it changes all the time.
+fn wanted() {
+    return (1 shl 0x00) | (1 shl 0x01) | (1 shl 0x02) | (1 shl 0x06) | (1 shl 0x0A) | (1 shl 0x0B) | (1 shl 0x0C) | (1 shl 0x0E) | (1 shl 0x0F) | (1 shl 0x10) | (1 shl 0x13) | (1 shl 0x14) | (1 shl 0x15) | (1 shl 0x17) | (1 shl 0x25)
+}
+
+// The commands that list inputs or outputs come in a 16 and a 32 byte form.
+fn is_wide_kind(cmd) {
+    return cmd == 0x00 or cmd == 0x01 or cmd == 0x02 or cmd == 0x06 or cmd == 0x17
+}
+
+fn point_kind(cmd) {
+    if (cmd == 0x00) {
+        return "i.active"
+    }
+    if (cmd == 0x01) {
+        return "i.tamper"
+    }
+    if (cmd == 0x02) {
+        return "i.alarm"
+    }
+    if (cmd == 0x06) {
+        return "i.bypass"
+    }
+    if (cmd == 0x0A) {
+        return "p.armed"
+    }
+    if (cmd == 0x0B) {
+        return "p.stay"
+    }
+    if (cmd == 0x0C) {
+        return "p.night"
+    }
+    if (cmd == 0x0E) {
+        return "p.entry"
+    }
+    if (cmd == 0x13) {
+        return "p.alarm"
+    }
+    if (cmd == 0x14) {
+        return "p.fire"
+    }
+    if (cmd == 0x15) {
+        return "p.alarm_mem"
+    }
+    if (cmd == 0x17) {
+        return "o.state"
+    }
+    if (cmd == 0x25) {
+        return "p.violated"
+    }
+    return ""
+}
+
+// 1 when the reading differs from the one the block already has.
+fn set_unit(id, value) {
+    if (state::get(id) == value) {
+        return 0
+    }
+    state::set(id, value)
+    return 1
+}
+
+fn configured() {
+    host = config::get("host")
+    return host != "" and str::count(host, ":") == 0 and str::count(host, " ") == 0
+}
+
+// ---- frames ----
+
+fn crc_step(crc, byte) {
+    crc = ((crc shl 1) & 0xFFFF) | (crc shr 15)
+    crc = crc xor 0xFFFF
+    return (crc + (crc shr 8) + byte) & 0xFFFF
+}
+
+fn put_escaped(frame, byte) {
+    array::append(frame, byte)
+    if (byte == 0xFE) {
+        array::append(frame, 0xF0)
+    }
+}
+
+// data: the command byte and what follows it.
+fn send(data) {
+    frame = array::new(0xFE, 0xFE)
+    crc = 0x147A
+    i = 0
+    n = array::len(data)
+    while (i < n) {
+        byte = array::get_at(data, i)
+        crc = crc_step(crc, byte)
+        put_escaped(frame, byte)
+        i += 1
+    }
+    put_escaped(frame, crc shr 8)
+    put_escaped(frame, crc & 0xFF)
+    array::append(frame, 0xFE)
+    array::append(frame, 0x0D)
+    state::set("drv_wait", array::get_at(data, 0))
+    state::set("drv_started", time::uptime())
+    tcp::send(frame, "")
+}
+
+fn crc_ok(frame) {
+    n = array::len(frame) - 2
+    if (n < 1) {
+        return false
+    }
+    crc = 0x147A
+    i = 0
+    while (i < n) {
+        crc = crc_step(crc, array::get_at(frame, i))
+        i += 1
+    }
+    return crc == ((array::get_at(frame, n) shl 8) | array::get_at(frame, n + 1))
+}
+
+// ---- commands ----
+
+// The user code, with the prefix if there is one, as 8 bytes of two digits each,
+// filled with 0xF. A script cannot take a text apart, so the digits are divided
+// out of the number, behind a leading 1 that keeps the leading zeros.
+fn code_text() {
+    return str::concat(str::trim(config::get("code_prefix")), str::trim(config::get("user_code")))
+}
+
+fn code_ok() {
+    if (str::trim(config::get("user_code")) == "") {
+        return false
+    }
+    text = code_text()
+    if (str::len(text) > 16) {
+        return false
+    }
+    if (str::count(text, ".") > 0 or str::count(text, "e") > 0 or str::count(text, "E") > 0) {
+        return false
+    }
+    return str::is_number(str::concat("1", text))
+}
+
+fn append_code(data) {
+    text = code_text()
+    digits = str::len(text)
+    value = str::number(str::concat("1", text))
+    divisor = 1
+    i = 1
+    while (i < digits) {
+        divisor = divisor * 10
+        i += 1
+    }
+    i = 0
+    high = 0
+    while (i < 16) {
+        nibble = 0x0F
+        if (i < digits) {
+            nibble = (value / divisor) % 10
+            divisor = divisor / 10
+            if (divisor == 0) {
+                divisor = 1
+            }
+        }
+        if (i % 2 == 0) {
+            high = nibble
+        } else {
+            array::append(data, (high shl 4) | nibble)
+        }
+        i += 1
+    }
+}
+
+fn append_mask(data, mask) {
+    i = 0
+    while (i < 4) {
+        array::append(data, (mask shr (8 * i)) & 0xFF)
+        i += 1
+    }
+}
+
+fn append_number(data, number) {
+    size = 16
+    if (state::get("drv_wide")) {
+        size = 32
+    }
+    at = (number - 1) / 8
+    i = 0
+    while (i < size) {
+        byte = 0
+        if (i == at) {
+            byte = 1 shl ((number - 1) % 8)
+        }
+        array::append(data, byte)
+        i += 1
+    }
+}
+
+fn is_partition_command(cmd) {
+    return (cmd >= 0x80 and cmd <= 0x85) or (cmd >= 0xA0 and cmd <= 0xA3)
+}
+
+// Publishes the outcome of a control command on what it was addressed to.
+fn report(cmd, target, result) {
+    if (cmd < 0) {
+        return 0
+    }
+    changed = set_unit("unit_result", result)
+    if (is_partition_command(cmd)) {
+        n = 1
+        while (n <= 32) {
+            if ((target shr (n - 1)) & 1 == 1) {
+                gateway::publish("p.result", n, result)
+            }
+            n += 1
+        }
+        return changed
+    }
+    if (cmd == 0x88 or cmd == 0x89) {
+        gateway::publish("o.result", target, result)
+        return changed
+    }
+    gateway::publish("i.result", target, result)
+    return changed
+}
+
+// Sends the next thing that waits, if the module is free to take it.
+fn pump() {
+    if (state::get("drv_wait") >= 0 or state::get("drv_phase") != 3) {
+        return 0
+    }
+    queue = state::get("drv_queue")
+    n = array::len(queue)
+    if (n > 0) {
+        cmd = array::get_at(queue, 0)
+        target = array::get_at(queue, 1)
+        rest = array::new()
+        i = 2
+        while (i < n) {
+            array::append(rest, array::get_at(queue, i))
+            i += 1
+        }
+        state::set("drv_queue", rest)
+        state::set("drv_cmd", cmd)
+        state::set("drv_target", target)
+        data = array::new(cmd)
+        append_code(data)
+        if (is_partition_command(cmd)) {
+            append_mask(data, target)
+        } else {
+            append_number(data, target)
+        }
+        send(data)
+        return 0
+    }
+    if (state::get("drv_subscribe")) {
+        state::set("drv_subscribe", false)
+        data = array::new(0x7F)
+        mask = wanted()
+        i = 0
+        while (i < 6) {
+            array::append(data, (mask shr (8 * i)) & 0xFF)
+            i += 1
+        }
+        while (i < 12) {
+            array::append(data, 0)
+            i += 1
+        }
+        send(data)
+        return 0
+    }
+    reads = state::get("drv_reads")
+    if (reads != 0) {
+        cmd = 0
+        while ((reads shr cmd) & 1 == 0) {
+            cmd += 1
+        }
+        state::set("drv_reads", reads xor (1 shl cmd))
+        data = array::new(cmd)
+        if (state::get("drv_wide")) {
+            if (is_wide_kind(cmd)) {
+                array::append(data, 0)
+            }
+        }
+        send(data)
+        return 0
+    }
+    if (state::get("drv_poll")) {
+        state::set("drv_poll", false)
+        send(array::new(0x7F))
+    }
+    return 0
+}
+
+fn enqueue(cmd, target) {
+    if (!configured()) {
+        return 1000
+    }
+    if (!code_ok()) {
+        return 1001
+    }
+    // A command must not wait for a panel that is away: arming, or worse
+    // disarming, minutes after it was asked for is not what anybody wants.
+    if (!state::get("unit_connected")) {
+        return -1
+    }
+    queue = state::get("drv_queue")
+    if (array::len(queue) >= 32) {
+        return 1003
+    }
+    array::append(queue, cmd)
+    array::append(queue, target)
+    state::set("drv_queue", queue)
+    pump()
+    return 0
+}
+
+fn max_number() {
+    if (state::get("drv_wide")) {
+        return 256
+    }
+    return 128
+}
+
+extern fn panel_arm(mask, mode) {
+    cmd = 0x80
+    if (mode == 2) {
+        cmd = 0x82
+    }
+    if (mode == 3) {
+        cmd = 0x83
+    }
+    if (config::get("force_arm")) {
+        cmd = cmd + 0x20
+    }
+    return enqueue(cmd, mask)
+}
+
+extern fn panel_disarm(mask) {
+    return enqueue(0x84, mask)
+}
+
+extern fn panel_clear_alarm(mask) {
+    return enqueue(0x85, mask)
+}
+
+extern fn panel_output_set(number, on) {
+    if (number < 1 or number > max_number()) {
+        return 8
+    }
+    if (on) {
+        return enqueue(0x88, number)
+    }
+    return enqueue(0x89, number)
+}
+
+extern fn panel_input_bypass(number, on) {
+    if (number < 1 or number > max_number()) {
+        return 8
+    }
+    if (on) {
+        return enqueue(0x86, number)
+    }
+    return enqueue(0x87, number)
+}
+
+// ---- connection ----
+
+fn disconnect(fault) {
+    tcp::close()
+    if (state::get("drv_wait") >= 0x80) {
+        report(state::get("drv_cmd"), state::get("drv_target"), -1)
+    }
+    queue = state::get("drv_queue")
+    i = 0
+    while (i + 1 < array::len(queue)) {
+        report(array::get_at(queue, i), array::get_at(queue, i + 1), -1)
+        i += 2
+    }
+    state::set("drv_queue", array::new())
+    state::set("drv_phase", 0)
+    state::set("drv_wait", -1)
+    state::set("drv_cmd", -1)
+    state::set("drv_closed_at", time::uptime())
+    gateway::publish("online", 0, false)
+    changed = set_unit("unit_connected", false)
+    return changed + set_unit("unit_fault", fault)
+}
+
+fn connect() {
+    state::set("drv_rx", array::new())
+    state::set("drv_escape", false)
+    state::set("drv_in_frame", false)
+    state::set("drv_seen", 0)
+    state::set("drv_missed", 0)
+    state::set("drv_reads", 0)
+    state::set("drv_subscribe", false)
+    state::set("drv_poll", false)
+    state::set("drv_push", true)
+    state::set("drv_wide", false)
+    state::set("drv_phase", 1)
+    tcp::open(str::fmt("{}:{}", config::get("host"), math::int(config::get("port"))))
+    tcp::receive("on_data", "on_closed")
+    send(array::new(0x7C))
+}
+
+fn start_running() {
+    state::set("drv_phase", 3)
+    state::set("drv_missed", 0)
+    state::set("drv_subscribe", true)
+    state::set("drv_reads", 1 shl 0x1A)
+    state::set("drv_kept", time::uptime())
+}
+
+// Falls back to asking for changes.
+fn stop_push() {
+    state::set("drv_push", false)
+    state::set("drv_reads", state::get("drv_reads") | wanted())
+}
+
+extern fn on_closed() {
+    return disconnect(-1)
+}
+
+// ---- answers ----
+
+fn mask_of(frame) {
+    mask = 0
+    i = 0
+    while (i < 4) {
+        mask = mask | (array::get_at(frame, i + 1) shl (8 * i))
+        i += 1
+    }
+    return mask
+}
+
+fn bytes_of(mask) {
+    data = array::new()
+    append_mask(data, mask)
+    return data
+}
+
+fn on_status(cmd, frame) {
+    n = array::len(frame) - 2
+    // The answer to a status read: as many bytes as the command promises.
+    if (is_wide_kind(cmd)) {
+        if (n != 17 and n != 33) {
+            return 0
+        }
+    } else {
+        if (cmd == 0x1A) {
+            if (n != 10) {
+                return 0
+            }
+            return set_unit("unit_trouble", array::get_at(frame, 8) & 0x40 != 0)
+        }
+        if (n != 5) {
+            return 0
+        }
+    }
+    if ((wanted() shr cmd) & 1 == 0) {
+        return 0
+    }
+    changed = 0
+    if (cmd == 0x0F or cmd == 0x10) {
+        // The exit delay comes in two parts, above and below 10 seconds.
+        if (cmd == 0x0F) {
+            state::set("drv_exit_long", mask_of(frame))
+        } else {
+            state::set("drv_exit_short", mask_of(frame))
+        }
+        gateway::publish_bits("p.exit", bytes_of(state::get("drv_exit_long") | state::get("drv_exit_short")))
+    } else {
+        data = array::new()
+        any = false
+        i = 1
+        while (i < n) {
+            byte = array::get_at(frame, i)
+            if (byte != 0) {
+                any = true
+            }
+            array::append(data, byte)
+            i += 1
+        }
+        gateway::publish_bits(point_kind(cmd), data)
+        if (cmd == 0x01) {
+            changed = set_unit("unit_tamper", any)
+        }
+        if (cmd == 0x0A) {
+            changed = set_unit("unit_armed", mask_of(frame))
+        }
+        if (cmd == 0x13) {
+            changed = set_unit("unit_alarm", mask_of(frame))
+        }
+        if (cmd == 0x14) {
+            changed = set_unit("unit_fire", mask_of(frame))
+        }
+    }
+    seen = state::get("drv_seen") | (1 shl cmd)
+    state::set("drv_seen", seen)
+    // Connected means the whole picture is known: a block must not take an input
+    // that was not read yet for an inactive one.
+    if (!state::get("unit_connected")) {
+        if (seen == wanted()) {
+            gateway::publish("online", 0, true)
+            changed = changed + set_unit("unit_connected", true)
+            changed = changed + set_unit("unit_fault", 0)
+        }
+    }
+    return changed
+}
+
+fn on_frame(frame) {
+    if (!crc_ok(frame)) {
+        return 0
+    }
+    cmd = array::get_at(frame, 0)
+    n = array::len(frame) - 2
+    phase = state::get("drv_phase")
+    wait = state::get("drv_wait")
+    state::set("drv_missed", 0)
+    if (phase == 1 and cmd == 0x7C) {
+        if (n == 13) {
+            state::set("drv_wide", array::get_at(frame, 12) & 1 == 1)
+        }
+        state::set("drv_phase", 2)
+        send(array::new(0x7E))
+        return 0
+    }
+    if (phase == 2 and cmd == 0x7E) {
+        state::set("drv_wait", -1)
+        // 32 bytes go only to an Integra 256 Plus, whatever the module can do.
+        if (n > 1) {
+            if (array::get_at(frame, 1) != 72) {
+                state::set("drv_wide", false)
+            }
+        }
+        start_running()
+        return 0
+    }
+    if (phase != 3) {
+        return 0
+    }
+    if (cmd == 0xEF) {
+        if (n != 2) {
+            return 0
+        }
+        code = array::get_at(frame, 1)
+        result = code
+        if (code == 0xFF) {
+            result = 0
+        }
+        if (wait == 0x7F) {
+            state::set("drv_wait", -1)
+            if (result != 0) {
+                stop_push()
+            }
+            return 0
+        }
+        if (wait >= 0x80) {
+            state::set("drv_wait", -1)
+        }
+        // "Accepted" can be followed by the actual outcome, which then arrives
+        // with nothing waiting and belongs to the last command.
+        if (wait >= 0x80 or wait < 0) {
+            return report(state::get("drv_cmd"), state::get("drv_target"), result)
+        }
+        return 0
+    }
+    if (cmd == 0x7F) {
+        // The list of what changed, in answer to a poll.
+        state::set("drv_wait", -1)
+        reads = 0
+        i = 1
+        while (i < n and i <= 6) {
+            reads = reads | (array::get_at(frame, i) shl (8 * (i - 1)))
+            i += 1
+        }
+        state::set("drv_reads", state::get("drv_reads") | (reads & wanted()))
+        return 0
+    }
+    if (cmd == wait) {
+        state::set("drv_wait", -1)
+    }
+    if (cmd > 0x2F) {
+        return 0
+    }
+    return on_status(cmd, frame)
+}
+
+// 0xFE 0xFE starts a frame, 0xFE 0x0D ends it and 0xFE 0xF0 stands for a 0xFE in it.
+extern fn on_data(bytes) {
+    rx = state::get("drv_rx")
+    escape = state::get("drv_escape")
+    in_frame = state::get("drv_in_frame")
+    changed = 0
+    i = 0
+    n = array::len(bytes)
+    while (i < n) {
+        byte = array::get_at(bytes, i)
+        i += 1
+        if (escape) {
+            escape = false
+            if (byte == 0xF0 and in_frame) {
+                array::append(rx, 0xFE)
+            } else if (byte == 0x0D and in_frame) {
+                changed = changed + on_frame(rx)
+                rx = array::new()
+                in_frame = false
+            } else {
+                rx = array::new()
+                in_frame = true
+            }
+        } else if (byte == 0xFE) {
+            // More than two in a row still wait for the command byte.
+            if (!in_frame or array::len(rx) > 0) {
+                escape = true
+            }
+        } else if (in_frame) {
+            array::append(rx, byte)
+            if (array::len(rx) > 80) {
+                rx = array::new()
+                in_frame = false
+            }
+        }
+    }
+    state::set("drv_rx", rx)
+    state::set("drv_escape", escape)
+    state::set("drv_in_frame", in_frame)
+    pump()
+    return changed
+}
+
+// ---- time ----
+
+extern fn std::next_activation_at() {
+    return time::now() + 1
+}
+
+fn on_timeout(wait) {
+    state::set("drv_wait", -1)
+    phase = state::get("drv_phase")
+    if (phase == 1) {
+        // Modules from before 2013 do not know 0x7C.
+        state::set("drv_phase", 2)
+        send(array::new(0x7E))
+        return 0
+    }
+    if (phase == 2) {
+        return disconnect(-1)
+    }
+    changed = 0
+    if (wait >= 0x80) {
+        changed = report(state::get("drv_cmd"), state::get("drv_target"), 1002)
+    }
+    if (wait == 0x7F and state::get("drv_push")) {
+        stop_push()
+    }
+    missed = state::get("drv_missed") + 1
+    state::set("drv_missed", missed)
+    if (missed >= 3) {
+        return changed + disconnect(-1)
+    }
+    return changed
+}
+
+extern fn std::on_activation() {
+    if (!configured()) {
+        if (state::get("drv_phase") != 0) {
+            return disconnect(1000)
+        }
+        return set_unit("unit_fault", 1000)
+    }
+    now = time::uptime()
+    if (state::get("drv_phase") == 0) {
+        // Give the module a moment to let go of the previous connection.
+        if (state::get("drv_closed_at") == 0 or now - state::get("drv_closed_at") >= 5000) {
+            connect()
+        }
+        return 0
+    }
+    changed = 0
+    wait = state::get("drv_wait")
+    if (wait >= 0) {
+        if (now - state::get("drv_started") >= 3000) {
+            changed = on_timeout(wait)
+        }
+    }
+    if (state::get("drv_phase") == 3) {
+        if (now - state::get("drv_kept") >= config::get("keepalive") * 1000) {
+            state::set("drv_kept", now)
+            state::set("drv_reads", state::get("drv_reads") | (1 shl 0x1A))
+            if (state::get("drv_push")) {
+                state::set("drv_subscribe", true)
+            }
+        }
+        if (!state::get("drv_push")) {
+            state::set("drv_poll", true)
+        }
+        pump()
+    }
+    return changed
+}

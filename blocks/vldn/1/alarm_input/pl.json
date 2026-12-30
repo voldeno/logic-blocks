@@ -1,0 +1,56 @@
+{
+  "description": "Pokazuje jedno wejście centrali alarmowej i pozwala je zablokować. Przeznaczony dla linii technicznych, takich jak zalanie czy dym; czujniki ruchu oraz kontaktrony okien i drzwi mają własne bloki.",
+  "inputs": [
+    {
+      "id": "bypass",
+      "name": "Blokada",
+      "description": "Blokuje wejście przy zmianie na stan wysoki, odblokowuje przy zmianie na niski"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "active",
+      "name": "Naruszone",
+      "description": "Stan wysoki, gdy wejście jest naruszone"
+    },
+    {
+      "id": "tamper",
+      "name": "Sabotaż",
+      "description": "Stan wysoki przy sabotażu wejścia"
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "description": "Stan wysoki, gdy wejście wywołało alarm"
+    },
+    {
+      "id": "bypassed",
+      "name": "Zablokowane",
+      "description": "Stan wysoki, gdy wejście jest zablokowane"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą, 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1002 - brak odpowiedzi na polecenie, 1100 - nie wybrano centrali, 1101 - brak takiego numeru w centrali; pełna lista jest w opisie bloku centrali"
+    }
+  ],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Centrala alarmowa",
+      "description": "Blok centrali alarmowej, do którego należy ten blok"
+    },
+    {
+      "id": "number",
+      "name": "Numer",
+      "description": "Numer wejścia w centrali"
+    }
+  ],
+  "state": [
+    {
+      "id": "wanted",
+      "name": "Ostatnie żądanie",
+      "description": "Ostatnio zażądany stan, -1 gdy brak"
+    }
+  ]
+}

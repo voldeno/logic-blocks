@@ -1,0 +1,89 @@
+{
+  "name": "Door, window : Alarm inputs",
+  "group": "driver",
+  "interface": {
+    "provider": "vldn",
+    "version": 1,
+    "name": "door_window"
+  },
+  "config": [
+    {
+      "id": "panel",
+      "type": "BLOCK_REF",
+      "interface": {
+        "provider": "vldn",
+        "version": 1,
+        "name": "alarm_panel"
+      },
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "open_input",
+      "type": "NUMBER",
+      "default": "1",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 256
+          }
+        ]
+      }
+    },
+    {
+      "id": "tilt_input",
+      "type": "NUMBER",
+      "default": "0",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          },
+          {
+            "type": "lte",
+            "value": 256
+          }
+        ]
+      }
+    },
+    {
+      "id": "lock_input",
+      "type": "NUMBER",
+      "default": "0",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 0
+          },
+          {
+            "type": "lte",
+            "value": 256
+          }
+        ]
+      }
+    },
+    {
+      "id": "lock_active",
+      "type": "ENUM",
+      "values": [
+        "Unlocked",
+        "Locked"
+      ],
+      "default": "0"
+    }
+  ],
+  "state": []
+}

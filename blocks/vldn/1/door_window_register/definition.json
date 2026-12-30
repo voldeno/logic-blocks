@@ -1,0 +1,132 @@
+{
+  "name": "Door, window : Module registers",
+  "group": "driver",
+  "interface": {
+    "provider": "vldn",
+    "version": 1,
+    "name": "door_window"
+  },
+  "registers": [
+    {
+      "id": "open",
+      "required": true,
+      "ioRegisterFilters": [
+        {
+          "moduleId": 2,
+          "registerIds": [
+            100,
+            101,
+            102,
+            103
+          ]
+        },
+        {
+          "moduleId": 3,
+          "registerIds": [
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107
+          ]
+        }
+      ]
+    },
+    {
+      "id": "tilted",
+      "required": false,
+      "ioRegisterFilters": [
+        {
+          "moduleId": 2,
+          "registerIds": [
+            100,
+            101,
+            102,
+            103
+          ]
+        },
+        {
+          "moduleId": 3,
+          "registerIds": [
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107
+          ]
+        }
+      ]
+    },
+    {
+      "id": "locked",
+      "required": false,
+      "ioRegisterFilters": [
+        {
+          "moduleId": 2,
+          "registerIds": [
+            100,
+            101,
+            102,
+            103
+          ]
+        },
+        {
+          "moduleId": 3,
+          "registerIds": [
+            60,
+            61,
+            62,
+            63,
+            64,
+            65,
+            66,
+            67,
+            100,
+            101,
+            102,
+            103,
+            104,
+            105,
+            106,
+            107
+          ]
+        }
+      ]
+    }
+  ],
+  "config": [
+    {
+      "id": "invert_contacts",
+      "type": "BOOLEAN",
+      "default": "true"
+    },
+    {
+      "id": "invert_lock",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ],
+  "state": []
+}

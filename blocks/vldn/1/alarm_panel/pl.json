@@ -1,0 +1,128 @@
+{
+  "description": "Centrala alarmowa. Utrzymuje połączenie z centralą, przez dołączoną implementację, dla wszystkich powiązanych z nią bloków stref, wejść, wyjść i czujników oraz uzbraja i rozbraja całość.",
+  "inputs": [
+    {
+      "id": "arm",
+      "name": "Uzbrój",
+      "description": "Uzbraja w pełni na zbocze narastające"
+    },
+    {
+      "id": "arm_stay",
+      "name": "Uzbrój, w domu",
+      "description": "Uzbraja z osobami wewnątrz na zbocze narastające"
+    },
+    {
+      "id": "disarm",
+      "name": "Rozbrój",
+      "description": "Rozbraja na zbocze narastające"
+    },
+    {
+      "id": "clear_alarm",
+      "name": "Kasuj alarm",
+      "description": "Kasuje alarm na zbocze narastające"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "armed",
+      "name": "Uzbrojona",
+      "description": "Stan wysoki, gdy uzbrojone są wszystkie skonfigurowane strefy"
+    },
+    {
+      "id": "partially_armed",
+      "name": "Uzbrojona częściowo",
+      "description": "Stan wysoki, gdy uzbrojona jest tylko część skonfigurowanych stref"
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "description": "Stan wysoki, gdy w dowolnej strefie trwa alarm"
+    },
+    {
+      "id": "fire",
+      "name": "Alarm pożarowy",
+      "description": "Stan wysoki, gdy w dowolnej strefie trwa alarm pożarowy"
+    },
+    {
+      "id": "tamper",
+      "name": "Sabotaż",
+      "description": "Stan wysoki przy sabotażu dowolnego wejścia"
+    },
+    {
+      "id": "trouble",
+      "name": "Awaria",
+      "description": "Stan wysoki, gdy centrala zgłasza awarię"
+    },
+    {
+      "id": "connected",
+      "name": "Połączona",
+      "description": "Stan wysoki, gdy centrala odpowiada"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą, 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1000 - nieskonfigurowana implementacja, 1001 - brak lub błędny kod użytkownika, 1002 - brak odpowiedzi na polecenie, 1003 - zbyt wiele poleceń naraz, 1102 - nie podano stref; pozostałe wartości pochodzą z centrali"
+    }
+  ],
+  "config": [
+    {
+      "id": "partitions",
+      "name": "Strefy",
+      "description": "Numery stref, które ten blok uzbraja i rozbraja jako całość, oddzielone przecinkami, na przykład 1, 2, 3"
+    }
+  ],
+  "ui": [
+    {
+      "id": "pin_to_disarm",
+      "name": "PIN do rozbrojenia",
+      "description": "Aplikacja prosi o PIN przed rozbrojeniem"
+    }
+  ],
+  "state": [
+    {
+      "id": "invoke_rc",
+      "name": "Wynik polecenia",
+      "description": "Wartość zwrócona przez implementację dla ostatniego polecenia"
+    },
+    {
+      "id": "unit_result",
+      "name": "Wynik w centrali",
+      "description": "Odpowiedź centrali na ostatnie polecenie"
+    },
+    {
+      "id": "unit_armed",
+      "name": "Uzbrojone strefy",
+      "description": "Uzbrojone strefy, po jednym bicie"
+    },
+    {
+      "id": "unit_alarm",
+      "name": "Strefy w alarmie",
+      "description": "Strefy w alarmie, po jednym bicie"
+    },
+    {
+      "id": "unit_fire",
+      "name": "Strefy w alarmie pożarowym",
+      "description": "Strefy w alarmie pożarowym, po jednym bicie"
+    },
+    {
+      "id": "unit_tamper",
+      "name": "Zgłoszony sabotaż",
+      "description": "Sabotaż zgłoszony przez implementację"
+    },
+    {
+      "id": "unit_trouble",
+      "name": "Zgłoszona awaria",
+      "description": "Awaria zgłoszona przez implementację"
+    },
+    {
+      "id": "unit_connected",
+      "name": "Łączność z centralą",
+      "description": "Czy implementacja ma łączność z centralą"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Zgłoszona usterka",
+      "description": "Usterka zgłoszona przez implementację"
+    }
+  ]
+}

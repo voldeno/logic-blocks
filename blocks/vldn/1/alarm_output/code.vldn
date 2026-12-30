@@ -1,0 +1,52 @@
+// Alarm panel output - shows one output of an alarm panel and switches it.
+//
+// Only outputs of a controllable type can be switched, and only by a panel user
+// who may do so. The state output always shows what the panel reports, not what
+// was asked for.
+//
+// While the panel cannot be reached the state keeps its last value and the fault
+// output says -1. Other faults are listed in the alarm_panel block.
+
+fn publish() {
+    n = math::int(config::get("number"))
+    online = gateway::read("online", 0, false)
+    // Without the reading there is no such output: the panel publishes all it has.
+    current = gateway::read("o.state", n, "")
+    result = gateway::read("o.result", n, 0)
+
+    if (config::get("panel") == "") {
+        output::set("fault", 1100)
+        return
+    }
+    if (!online) {
+        output::set("fault", -1)
+        return
+    }
+    if (current == "") {
+        output::set("fault", 1101)
+        return
+    }
+    output::set("state", current)
+    // A command lost with the connection is history once the panel is back.
+    if (result == -1) {
+        result = 0
+    }
+    output::set("fault", result)
+}
+
+extern fn gateway::on_update() {
+    publish()
+}
+
+// The state input is followed when it changes. In between the panel is free to
+// switch the output by itself.
+publish()
+if (input::channel() == "state") {
+    n = math::int(config::get("number"))
+    value = input::value()
+    wanted = math::int(value)
+    if (wanted != state::get("wanted") or value != gateway::read("o.state", n, false)) {
+        state::set("wanted", wanted)
+        gateway::invoke("output_set", n, value)
+    }
+}

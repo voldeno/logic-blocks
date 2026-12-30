@@ -1,0 +1,149 @@
+{
+  "description": "Connects to a Satel Integra panel through an ETHM-1 or ETHM-1 Plus module, over the integration protocol in the local network. Integration has to be enabled in the module, without encryption.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "host",
+      "name": "Address",
+      "description": "Address of the module in the local network, for example 192.168.1.60, without a port"
+    },
+    {
+      "id": "port",
+      "name": "Port",
+      "description": "Port of the integration in the module"
+    },
+    {
+      "id": "user_code",
+      "name": "User code",
+      "description": "Code of the panel user the commands are given as. Create a separate user for the integration, with access only to what it should control. Leave empty to only read the panel."
+    },
+    {
+      "id": "code_prefix",
+      "name": "Code prefix",
+      "description": "Prefix of the user code, if the panel uses one"
+    },
+    {
+      "id": "force_arm",
+      "name": "Force arming",
+      "description": "Arms even when some inputs are active or there is a trouble"
+    },
+    {
+      "id": "keepalive",
+      "name": "Keepalive interval",
+      "description": "How often the connection is checked and the subscription renewed, in seconds"
+    }
+  ],
+  "state": [
+    {
+      "id": "drv_phase",
+      "name": "Connection phase",
+      "description": "0 disconnected, 1 and 2 introducing, 3 running"
+    },
+    {
+      "id": "drv_wait",
+      "name": "Awaited answer",
+      "description": "Command waiting for its answer, -1 when none"
+    },
+    {
+      "id": "drv_started",
+      "name": "Command sent at",
+      "description": "Uptime in milliseconds when the last command was sent"
+    },
+    {
+      "id": "drv_reads",
+      "name": "Pending reads",
+      "description": "Status commands still to be read, one bit each"
+    },
+    {
+      "id": "drv_seen",
+      "name": "Known statuses",
+      "description": "Status commands read since connecting, one bit each"
+    },
+    {
+      "id": "drv_missed",
+      "name": "Missed answers",
+      "description": "Commands in a row that got no answer"
+    },
+    {
+      "id": "drv_kept",
+      "name": "Last keepalive",
+      "description": "Uptime in milliseconds of the last keepalive"
+    },
+    {
+      "id": "drv_closed_at",
+      "name": "Disconnected at",
+      "description": "Uptime in milliseconds when the connection was closed"
+    },
+    {
+      "id": "drv_cmd",
+      "name": "Last control command",
+      "description": "Last control command sent, -1 when none"
+    },
+    {
+      "id": "drv_target",
+      "name": "Target of the command",
+      "description": "What the last control command was addressed to"
+    },
+    {
+      "id": "drv_exit_long",
+      "name": "Exit delay above 10 s",
+      "description": "Partitions with more than 10 s of the exit delay left"
+    },
+    {
+      "id": "drv_exit_short",
+      "name": "Exit delay below 10 s",
+      "description": "Partitions with less than 10 s of the exit delay left"
+    },
+    {
+      "id": "drv_escape",
+      "name": "Escape byte",
+      "description": "The last received byte was an escape"
+    },
+    {
+      "id": "drv_in_frame",
+      "name": "Inside a frame",
+      "description": "A frame is being received"
+    },
+    {
+      "id": "drv_subscribe",
+      "name": "Subscription due",
+      "description": "The subscription is to be sent"
+    },
+    {
+      "id": "drv_poll",
+      "name": "Poll due",
+      "description": "The list of changes is to be asked for"
+    },
+    {
+      "id": "drv_push",
+      "name": "Changes are pushed",
+      "description": "The module sends changes by itself"
+    },
+    {
+      "id": "drv_wide",
+      "name": "256 inputs",
+      "description": "The panel has 256 inputs and outputs"
+    },
+    {
+      "id": "drv_rx",
+      "name": "Receive buffer",
+      "description": "Bytes of the frame being received"
+    },
+    {
+      "id": "drv_queue",
+      "name": "Command queue",
+      "description": "Control commands waiting to be sent"
+    },
+    {
+      "id": "drv_last_activation_ts",
+      "name": "Last activation",
+      "description": "Timestamp of the last activation in seconds since epoch"
+    },
+    {
+      "id": "drv_next_activation_ts",
+      "name": "Next activation",
+      "description": "Timestamp of the next activation in seconds since epoch"
+    }
+  ]
+}

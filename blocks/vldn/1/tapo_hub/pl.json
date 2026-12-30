@@ -1,0 +1,80 @@
+{
+  "description": "Hub TP-Link Tapo (H100, H200). Odczytuje naraz wszystkie sparowane z nim czujniki dla powiązanych bloków czujników ruchu, okien i drzwi oraz temperatury i wilgotności.",
+  "inputs": [],
+  "outputs": [
+    {
+      "id": "connected",
+      "name": "Połączony",
+      "description": "Stan wysoki, gdy hub odpowiada"
+    },
+    {
+      "id": "devices",
+      "name": "Urządzenia",
+      "description": "Liczba urządzeń sparowanych z hubem"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z hubem, 1000 - brak konfiguracji, 1001 - błędne dane logowania, 1002 - to nie jest hub Tapo, 1003 - hub zrywa sesję, 1004 - hub odrzucił zapytanie"
+    }
+  ],
+  "config": [
+    {
+      "id": "host",
+      "name": "Adres",
+      "description": "Adres huba w sieci lokalnej"
+    },
+    {
+      "id": "email",
+      "name": "E-mail",
+      "description": "E-mail konta Tapo, z zachowaniem wielkości liter"
+    },
+    {
+      "id": "password",
+      "name": "Hasło",
+      "description": "Hasło konta Tapo"
+    },
+    {
+      "id": "refresh_interval",
+      "name": "Interwał odświeżania",
+      "description": "Jak często odczytywane są czujniki, w sekundach"
+    }
+  ],
+  "state": [
+    {
+      "id": "in_flight",
+      "name": "Oczekujące zapytanie",
+      "description": "Zapytanie czeka na odpowiedź"
+    },
+    {
+      "id": "request_started",
+      "name": "Czas wysłania",
+      "description": "Czas pracy w milisekundach w chwili wysłania zapytania"
+    },
+    {
+      "id": "page_start",
+      "name": "Strona",
+      "description": "Indeks pierwszego urządzenia na odczytywanej stronie"
+    },
+    {
+      "id": "seen",
+      "name": "Znalezione urządzenia",
+      "description": "Urządzenia znalezione w trwającym odczycie"
+    },
+    {
+      "id": "known",
+      "name": "Znane urządzenia",
+      "description": "Urządzenia z ostatniego pełnego odczytu"
+    },
+    {
+      "id": "last_activation_ts",
+      "name": "Ostatnie odświeżenie",
+      "description": "Znacznik czasu ostatniego odświeżenia w sekundach od epoki"
+    },
+    {
+      "id": "next_activation_ts",
+      "name": "Następne odświeżenie",
+      "description": "Znacznik czasu następnego odświeżenia w sekundach od epoki"
+    }
+  ]
+}

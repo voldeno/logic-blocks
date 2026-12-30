@@ -1,0 +1,40 @@
+{
+  "description": "Reads temperature and humidity sensors wired to modules, 1-wire or analog.",
+  "inputs": [],
+  "outputs": [],
+  "registers": [
+    {
+      "id": "temperature",
+      "name": "Temperature",
+      "description": "Module register with the temperature"
+    },
+    {
+      "id": "humidity",
+      "name": "Humidity",
+      "description": "Module register with the humidity, if it is measured"
+    }
+  ],
+  "config": [
+    {
+      "id": "temp_scale",
+      "name": "Temperature scale",
+      "description": "The register value is multiplied by this"
+    },
+    {
+      "id": "temp_offset",
+      "name": "Temperature offset",
+      "description": "Added after scaling"
+    },
+    {
+      "id": "hum_scale",
+      "name": "Humidity scale",
+      "description": "The register value is multiplied by this"
+    },
+    {
+      "id": "hum_offset",
+      "name": "Humidity offset",
+      "description": "Added after scaling"
+    }
+  ],
+  "state": []
+}

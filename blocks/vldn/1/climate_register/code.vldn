@@ -1,0 +1,28 @@
+// Climate sensor : Module registers - implementation of the climate_sensor block.
+//
+// Reads sensors wired to Voldeno modules: 1-wire, or an analog input scaled to the
+// range of the sensor.
+
+// 1 when the reading differs from the one the block already has.
+fn set_unit(id, value) {
+    if (state::get(id) == value) {
+        return 0
+    }
+    state::set(id, value)
+    return 1
+}
+
+// NOTE: Input registers from Voldeno modules are sent as integers with 1000 multiplier
+fn scaled(value, scale, offset) {
+    return math::round(value * scale + offset * 1000) / 1000.0
+}
+
+extern fn register::on_change(slot, value) {
+    if (slot == "temperature") {
+        return set_unit("unit_temperature", scaled(value, config::get("temp_scale"), config::get("temp_offset")))
+    }
+    if (slot == "humidity") {
+        return set_unit("unit_humidity", scaled(value, config::get("hum_scale"), config::get("hum_offset")))
+    }
+    return 0
+}

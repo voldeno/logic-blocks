@@ -1,0 +1,78 @@
+{
+  "description": "A motion or presence detector, wired to an alarm panel or a module, wireless, or connected to the source input. Holds the presence for a set time after the last motion.",
+  "inputs": [
+    {
+      "id": "source",
+      "name": "Source",
+      "description": "Motion from any other block, for detectors without an implementation"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "motion",
+      "name": "Motion",
+      "description": "High while the detector sees motion"
+    },
+    {
+      "id": "presence",
+      "name": "Presence",
+      "description": "High from the first motion until the hold time after the last one"
+    },
+    {
+      "id": "tamper",
+      "name": "Tamper",
+      "description": "High when the detector is tampered with"
+    },
+    {
+      "id": "low_battery",
+      "name": "Low battery",
+      "description": "High when the battery of the sensor needs replacing"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 when all is well, -1 when the sensor cannot be reached, 1005 - device unknown to the hub, 1100 - no panel or hub picked, 1101 - no such input in the panel, 1102 - no device configured"
+    }
+  ],
+  "config": [
+    {
+      "id": "hold_time",
+      "name": "Hold time",
+      "description": "How long the presence stays high after the last motion, in seconds"
+    }
+  ],
+  "ui": [
+    {
+      "id": "kind",
+      "name": "Kind",
+      "description": "What the detector senses"
+    }
+  ],
+  "state": [
+    {
+      "id": "last_motion",
+      "name": "Previous motion",
+      "description": "Motion as of the previous run"
+    },
+    {
+      "id": "unit_motion",
+      "name": "Reported motion",
+      "description": "1 motion, 0 none, -1 not known yet"
+    },
+    {
+      "id": "unit_tamper",
+      "name": "Reported tamper",
+      "description": "Tamper reported by the implementation"
+    },
+    {
+      "id": "unit_low_battery",
+      "name": "Reported low battery",
+      "description": "Low battery reported by the implementation"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Reported fault",
+      "description": "Fault reported by the implementation"
+    }
+  ]
+}

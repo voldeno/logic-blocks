@@ -1,0 +1,36 @@
+// Motion sensor : Alarm panel input - implementation of the motion_sensor block.
+//
+// Reads a detector wired to an alarm panel, over the connection the alarm_panel
+// block already has. Works with every panel that block has a driver for.
+
+// 1 when the reading differs from the one the block already has.
+fn set_unit(id, value) {
+    if (state::get(id) == value) {
+        return 0
+    }
+    state::set(id, value)
+    return 1
+}
+
+fn report(motion, tamper, fault) {
+    changed = set_unit("unit_motion", motion)
+    changed = changed + set_unit("unit_tamper", tamper)
+    return changed + set_unit("unit_fault", fault)
+}
+
+extern fn gateway::on_update() {
+    n = math::int(config::get("input"))
+    online = gateway::read("online", 0, false)
+    active = gateway::read("i.active", n, "")
+    tamper = gateway::read("i.tamper", n, false)
+    if (config::get("panel") == "") {
+        return report(0, false, 1100)
+    }
+    if (!online) {
+        return report(0, false, -1)
+    }
+    if (active == "") {
+        return report(0, false, 1101)
+    }
+    return report(math::int(active), tamper, 0)
+}

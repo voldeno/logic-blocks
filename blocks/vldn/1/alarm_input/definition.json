@@ -1,0 +1,87 @@
+{
+  "name": "Alarm panel input",
+  "group": "process",
+  "inputs": [
+    {
+      "id": "bypass",
+      "abbrev": "B",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "active",
+      "abbrev": "A",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "tamper",
+      "abbrev": "TMP",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "alarm",
+      "abbrev": "AL",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "bypassed",
+      "abbrev": "BP",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fault",
+      "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ],
+  "config": [
+    {
+      "id": "panel",
+      "type": "BLOCK_REF",
+      "interface": {
+        "provider": "vldn",
+        "version": 1,
+        "name": "alarm_panel"
+      },
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "number",
+      "type": "NUMBER",
+      "default": "1",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 256
+          }
+        ]
+      }
+    }
+  ],
+  "state": [
+    {
+      "id": "wanted",
+      "type": "NUMBER",
+      "default": "-1"
+    }
+  ]
+}

@@ -1,0 +1,35 @@
+{
+  "description": "Odczytuje kontaktrony drzwi lub okna podłączone do wejść binarnych modułów.",
+  "inputs": [],
+  "outputs": [],
+  "registers": [
+    {
+      "id": "open",
+      "name": "Otwarcie",
+      "description": "Wejście modułu z kontaktronem otwarcia"
+    },
+    {
+      "id": "tilted",
+      "name": "Uchylenie",
+      "description": "Wejście modułu z kontaktronem uchylenia, jeżeli jest"
+    },
+    {
+      "id": "locked",
+      "name": "Rygiel",
+      "description": "Wejście modułu z kontaktem rygla, jeżeli jest"
+    }
+  ],
+  "config": [
+    {
+      "id": "invert_contacts",
+      "name": "Styki zwarte przy zamknięciu",
+      "description": "Zaznacz, gdy kontaktrony otwarcia i uchylenia są zwarte przy zamkniętym oknie, jak w większości kontaktronów"
+    },
+    {
+      "id": "invert_lock",
+      "name": "Odwrócony kontakt rygla",
+      "description": "Zaznacz, gdy kontakt rygla jest zwarty przy odryglowaniu"
+    }
+  ],
+  "state": []
+}

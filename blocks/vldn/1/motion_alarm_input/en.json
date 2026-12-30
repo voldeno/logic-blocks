@@ -1,0 +1,18 @@
+{
+  "description": "Reads a motion detector wired to an alarm panel, over the connection of the alarm panel block.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Alarm panel",
+      "description": "The alarm panel block this one belongs to"
+    },
+    {
+      "id": "input",
+      "name": "Input",
+      "description": "Number of the panel input the detector is wired to"
+    }
+  ],
+  "state": []
+}
