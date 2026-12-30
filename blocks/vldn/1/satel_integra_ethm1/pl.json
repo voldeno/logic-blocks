@@ -1,5 +1,5 @@
 {
-  "description": "Łączy się z centralą Satel Integra przez moduł ETHM-1 lub ETHM-1 Plus, korzystając z protokołu integracji w sieci lokalnej. Integracja musi być włączona w module, bez szyfrowania.",
+  "description": "Łączy się z centralą Satel Integra przez moduł ETHM-1 lub ETHM-1 Plus, korzystając z protokołu integracji w sieci lokalnej. Integracja musi być włączona w module.",
   "inputs": [],
   "outputs": [],
   "config": [
@@ -22,6 +22,11 @@
       "id": "code_prefix",
       "name": "Prefiks kodu",
       "description": "Prefiks kodu użytkownika, jeżeli jest używany w centrali"
+    },
+    {
+      "id": "integration_key",
+      "name": "Klucz integracji",
+      "description": "Klucz szyfrowania integracji ustawiony w module, do 12 znaków. Pusty, gdy szyfrowanie integracji jest w module wyłączone."
     },
     {
       "id": "force_arm",
@@ -99,6 +104,31 @@
       "id": "drv_reached",
       "name": "Moduł osiągalny",
       "description": "Udało się połączyć z modułem"
+    },
+    {
+      "id": "drv_unit",
+      "name": "Bufor zaszyfrowany",
+      "description": "Odebrane bajty, które czekają na resztę zaszyfrowanej jednostki"
+    },
+    {
+      "id": "drv_garbled",
+      "name": "Nieczytelne dane",
+      "description": "Odebranych danych nie udało się odszyfrować"
+    },
+    {
+      "id": "drv_counter",
+      "name": "Licznik jednostek",
+      "description": "Liczba zaszyfrowanych jednostek wysłanych w tym połączeniu"
+    },
+    {
+      "id": "drv_id",
+      "name": "Identyfikator",
+      "description": "Identyfikator tego połączenia"
+    },
+    {
+      "id": "drv_peer",
+      "name": "Identyfikator modułu",
+      "description": "Ostatni identyfikator podany przez moduł"
     },
     {
       "id": "drv_escape",

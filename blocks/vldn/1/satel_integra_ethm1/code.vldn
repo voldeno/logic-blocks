@@ -1,7 +1,7 @@
 // Alarm panel - Satel Integra driver for the ETHM-1 / ETHM-1 Plus module.
 //
 // Implements vldn:alarm_panel:1 over the integration protocol of the module
-// ("INT-RS / ETHM-1 short technical description", function 2), unencrypted. The
+// ("INT-RS / ETHM-1 short technical description", function 2). The
 // connection stays open: the module sends every change by itself once asked to
 // with the 0x7F command. A module that does not know that form of the command is
 // polled instead, for the list of what changed and then for the changed parts.
@@ -25,6 +25,16 @@
 // A connection that dropped is reopened by the runtime without a word, and the
 // module does not remember the subscription. It is therefore renewed on every
 // keepalive, which also makes the module send its complete state again.
+
+// With an integration key every frame travels encrypted, in a unit of its own:
+//   length of the rest, one byte, not encrypted
+//   2 random bytes, a counter of 2 bytes, the sender's id, the receiver's id
+//   the frame, filled with zeros up to 16 bytes in all
+// The cipher is AES-192 in the CBC mode. Its key is the integration key, filled
+// with spaces to 12 characters and repeated, and its iv is an encrypted block of
+// zeros. What is left after the last whole block is combined with that block
+// encrypted once more. The module repeats our id, which tells a right key from a
+// wrong one.
 
 // Status commands this driver reads. 0x1A (clock and troubles) is asked for on
 // the keepalive only, since the clock in it changes all the time.
@@ -91,7 +101,145 @@ fn set_unit(id, value) {
 
 fn configured() {
     host = config::get("host")
+    if (str::len(config::get("integration_key")) > 12) {
+        return false
+    }
     return host != "" and str::count(host, ":") == 0 and str::count(host, " ") == 0
+}
+
+// ---- encryption ----
+
+fn encrypted() {
+    return str::len(config::get("integration_key")) > 0
+}
+
+fn zeros(n) {
+    data = array::new()
+    while (array::len(data) < n) {
+        array::append(data, 0)
+    }
+    return data
+}
+
+fn cipher_key() {
+    key = config::get("integration_key")
+    while (str::len(key) < 12) {
+        key = str::concat(key, " ")
+    }
+    return str::concat(key, key)
+}
+
+fn cipher(data, encrypt) {
+    key = cipher_key()
+    last = crypto::aes_cbc_encrypt(key, zeros(16), zeros(16))
+    n = array::len(data)
+    whole = n - (n % 16)
+    blocks = array::new()
+    i = 0
+    while (i < whole) {
+        array::append(blocks, array::get_at(data, i))
+        i += 1
+    }
+    out = array::new()
+    if (whole > 0) {
+        if (encrypt) {
+            out = crypto::aes_cbc_encrypt(key, last, blocks)
+            blocks = out
+        } else {
+            out = crypto::aes_cbc_decrypt(key, last, blocks)
+        }
+        last = array::new()
+        i = whole - 16
+        while (i < whole) {
+            array::append(last, array::get_at(blocks, i))
+            i += 1
+        }
+    }
+    if (whole < n) {
+        last = crypto::aes_cbc_encrypt(key, zeros(16), last)
+        i = whole
+        while (i < n) {
+            array::append(out, array::get_at(data, i) xor array::get_at(last, i - whole))
+            i += 1
+        }
+    }
+    return out
+}
+
+fn random_byte() {
+    return math::int(math::random() * 256) & 0xFF
+}
+
+fn encrypt_frame(frame) {
+    counter = state::get("drv_counter")
+    state::set("drv_counter", (counter + 1) & 0xFFFF)
+    data = array::new(random_byte(), random_byte(), counter shr 8, counter & 0xFF, state::get("drv_id"), state::get("drv_peer"))
+    i = 0
+    while (i < array::len(frame)) {
+        array::append(data, array::get_at(frame, i))
+        i += 1
+    }
+    while (array::len(data) < 16) {
+        array::append(data, 0)
+    }
+    data = cipher(data, true)
+    unit = array::new(array::len(data))
+    i = 0
+    while (i < array::len(data)) {
+        array::append(unit, array::get_at(data, i))
+        i += 1
+    }
+    return unit
+}
+
+// Takes the units that arrived whole and returns the frames they carry, one after
+// another. A unit that is not addressed to us sets drv_garbled.
+fn decrypt_units(bytes) {
+    rx = state::get("drv_unit")
+    i = 0
+    while (i < array::len(bytes)) {
+        array::append(rx, array::get_at(bytes, i))
+        i += 1
+    }
+    total = array::len(rx)
+    out = array::new()
+    at = 0
+    more = total > 0
+    while (more) {
+        size = array::get_at(rx, at)
+        if (at + 1 + size > total) {
+            more = false
+        } else {
+            data = array::new()
+            i = 1
+            while (i <= size) {
+                array::append(data, array::get_at(rx, at + i))
+                i += 1
+            }
+            at = at + 1 + size
+            more = at < total
+            if (size >= 6) {
+                data = cipher(data, false)
+                if (array::get_at(data, 5) == state::get("drv_id")) {
+                    state::set("drv_peer", array::get_at(data, 4))
+                    i = 6
+                    while (i < size) {
+                        array::append(out, array::get_at(data, i))
+                        i += 1
+                    }
+                } else {
+                    state::set("drv_garbled", true)
+                }
+            }
+        }
+    }
+    rest = array::new()
+    while (at < total) {
+        array::append(rest, array::get_at(rx, at))
+        at += 1
+    }
+    state::set("drv_unit", rest)
+    return out
 }
 
 // ---- frames ----
@@ -127,6 +275,9 @@ fn send(data) {
     array::append(frame, 0x0D)
     state::set("drv_wait", array::get_at(data, 0))
     state::set("drv_started", time::uptime())
+    if (encrypted()) {
+        frame = encrypt_frame(frame)
+    }
     if (state::get("drv_phase") == 1) {
         tcp::send(frame, "on_sent")
     } else {
@@ -440,6 +591,11 @@ extern fn on_sent(result) {
 
 fn connect() {
     state::set("drv_reached", false)
+    state::set("drv_unit", array::new())
+    state::set("drv_garbled", false)
+    state::set("drv_counter", 0)
+    state::set("drv_id", random_byte())
+    state::set("drv_peer", 0)
     state::set("drv_rx", array::new())
     state::set("drv_escape", false)
     state::set("drv_in_frame", false)
@@ -657,6 +813,17 @@ extern fn on_data(bytes) {
     if (state::get("drv_phase") != 3 and array::len(bytes) >= 4) {
         if (array::get_at(bytes, 0) == 0x42 and array::get_at(bytes, 1) == 0x75 and array::get_at(bytes, 2) == 0x73) {
             return disconnect(1012)
+        }
+    }
+    if (encrypted()) {
+        bytes = decrypt_units(bytes)
+        if (state::get("drv_garbled")) {
+            // The key was right if the module has answered before, so it is the
+            // stream that got out of step, e.g. with a connection reopened.
+            if (state::get("drv_phase") == 3) {
+                return disconnect(1013)
+            }
+            return disconnect(1015)
         }
     }
     rx = state::get("drv_rx")

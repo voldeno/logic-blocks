@@ -54,7 +54,7 @@
 // A result is 0 when the panel took the command, otherwise the fault to show.
 //
 // Faults, here and on the bound blocks:
-//   -1    no connection; the panel block says why with one of 1010 to 1014
+//   -1    no connection; the panel block says why with one of 1010 to 1015
 //   1     the panel does not know the user code
 //   17    cannot arm now, e.g. an input is active
 //   18    cannot arm
@@ -64,10 +64,12 @@
 //   1003  too many commands waiting
 //   1010  cannot connect: wrong address or port, no network, module off
 //   1011  the module takes the connection, but does not answer or closes it: the
-//         integration is encrypted, or the port belongs to another service
+//         integration is encrypted and no key is configured, or the other way
+//         round, or the port belongs to another service
 //   1012  the module is busy with another integration client
 //   1013  the module stopped answering
 //   1014  the module answers, but some states could not be read yet
+//   1015  the integration key is wrong
 //   1100  no panel picked (bound blocks only)
 //   1101  the panel has no input or output of this number (bound blocks only)
 //   1102  no partitions configured (this block only)
