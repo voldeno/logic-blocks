@@ -93,5 +93,36 @@
       "description": "Aplikacja prosi o PIN przed rozbrojeniem"
     }
   ],
-  "state": []
+  "state": [
+    {
+      "id": "last_arm",
+      "name": "Ostatnio: Uzbrój",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_arm_stay",
+      "name": "Ostatnio: Uzbrój, w domu",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_arm_night",
+      "name": "Ostatnio: Uzbrój na noc",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_disarm",
+      "name": "Ostatnio: Rozbrój",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_clear_alarm",
+      "name": "Ostatnio: Kasuj alarm",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "from_app",
+      "name": "Z aplikacji",
+      "description": "Obsługiwane wejście zostało zapisane przez aplikację"
+    }
+  ]
 }

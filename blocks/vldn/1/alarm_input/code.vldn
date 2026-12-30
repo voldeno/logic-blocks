@@ -11,11 +11,11 @@ fn publish() {
     n = math::int(config::get("number"))
     online = gateway::read("online", 0, false)
     // Without the reading there is no such input: the panel publishes all it has.
-    active = gateway::read("i.active", n, "")
-    tamper = gateway::read("i.tamper", n, false)
-    alarm = gateway::read("i.alarm", n, false)
-    bypassed = gateway::read("i.bypass", n, false)
-    result = gateway::read("i.result", n, 0)
+    active = gateway::read("input.active", n, "")
+    tamper = gateway::read("input.tamper", n, false)
+    alarm = gateway::read("input.alarm", n, false)
+    bypassed = gateway::read("input.bypass", n, false)
+    result = gateway::read("input.result", n, 0)
 
     if (config::get("panel") == "") {
         output::set("fault", 1100)
@@ -44,14 +44,14 @@ extern fn gateway::on_update() {
     publish()
 }
 
-// The bypass input is followed when it changes. In between the panel's own keypad
-// is free to bypass the input or to take the bypass back.
+// The bypass input is followed only when it changes, also over a restart. In between
+// the panel's own keypad is free to bypass the input or to take the bypass back.
 publish()
 if (input::channel() == "bypass") {
     n = math::int(config::get("number"))
     value = input::value()
     wanted = math::int(value)
-    if (wanted != state::get("wanted") or value != gateway::read("i.bypass", n, false)) {
+    if (wanted != state::get("wanted")) {
         state::set("wanted", wanted)
         gateway::invoke("input_bypass", n, value)
     }

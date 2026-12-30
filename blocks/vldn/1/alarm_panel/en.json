@@ -71,12 +71,7 @@
     {
       "id": "firmware",
       "name": "Firmware version",
-      "description": "Version and date of the panel firmware"
-    },
-    {
-      "id": "module_firmware",
-      "name": "Module version",
-      "description": "Version and date of the firmware of the panel communication module"
+      "description": "Versions and dates of the firmware of the panel and of its communication module"
     }
   ],
   "config": [
@@ -147,12 +142,32 @@
     {
       "id": "unit_firmware",
       "name": "Version read",
-      "description": "Firmware version of the panel read by the implementation"
+      "description": "Firmware versions of the panel and its module read by the implementation"
     },
     {
-      "id": "unit_module",
-      "name": "Module version read",
-      "description": "Firmware version of the module read by the implementation"
+      "id": "last_arm",
+      "name": "Last: Arm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_arm_stay",
+      "name": "Last: Arm stay",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_disarm",
+      "name": "Last: Disarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_clear_alarm",
+      "name": "Last: Clear alarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "from_app",
+      "name": "From the app",
+      "description": "The input being handled was written by the app"
     }
   ]
 }

@@ -71,12 +71,7 @@
     {
       "id": "firmware",
       "name": "Wersja oprogramowania",
-      "description": "Wersja i data oprogramowania centrali"
-    },
-    {
-      "id": "module_firmware",
-      "name": "Wersja modułu",
-      "description": "Wersja i data oprogramowania modułu komunikacyjnego centrali"
+      "description": "Wersje i daty oprogramowania centrali oraz jej modułu komunikacyjnego"
     }
   ],
   "config": [
@@ -147,12 +142,32 @@
     {
       "id": "unit_firmware",
       "name": "Odczytana wersja",
-      "description": "Wersja oprogramowania centrali odczytana przez implementację"
+      "description": "Wersje oprogramowania centrali i jej modułu odczytane przez implementację"
     },
     {
-      "id": "unit_module",
-      "name": "Odczytana wersja modułu",
-      "description": "Wersja oprogramowania modułu odczytana przez implementację"
+      "id": "last_arm",
+      "name": "Ostatnio: Uzbrój",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_arm_stay",
+      "name": "Ostatnio: Uzbrój, w domu",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_disarm",
+      "name": "Ostatnio: Rozbrój",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_clear_alarm",
+      "name": "Ostatnio: Kasuj alarm",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "from_app",
+      "name": "Z aplikacji",
+      "description": "Obsługiwane wejście zostało zapisane przez aplikację"
     }
   ]
 }

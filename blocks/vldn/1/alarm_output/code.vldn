@@ -11,8 +11,8 @@ fn publish() {
     n = math::int(config::get("number"))
     online = gateway::read("online", 0, false)
     // Without the reading there is no such output: the panel publishes all it has.
-    current = gateway::read("o.state", n, "")
-    result = gateway::read("o.result", n, 0)
+    current = gateway::read("output.state", n, "")
+    result = gateway::read("output.result", n, 0)
 
     if (config::get("panel") == "") {
         output::set("fault", 1100)
@@ -38,14 +38,14 @@ extern fn gateway::on_update() {
     publish()
 }
 
-// The state input is followed when it changes. In between the panel is free to
-// switch the output by itself.
+// The state input is followed only when it changes, also over a restart. In between
+// the panel is free to switch the output by itself.
 publish()
 if (input::channel() == "state") {
     n = math::int(config::get("number"))
     value = input::value()
     wanted = math::int(value)
-    if (wanted != state::get("wanted") or value != gateway::read("o.state", n, false)) {
+    if (wanted != state::get("wanted")) {
         state::set("wanted", wanted)
         gateway::invoke("output_set", n, value)
     }

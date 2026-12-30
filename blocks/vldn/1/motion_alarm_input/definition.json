@@ -10,7 +10,7 @@
     {
       "id": "panel",
       "type": "BLOCK_REF",
-      "interface": {
+      "target": {
         "provider": "vldn",
         "version": 1,
         "name": "alarm_panel"

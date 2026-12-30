@@ -89,12 +89,6 @@
       "abbrev": "FW",
       "type": "STRING",
       "default": ""
-    },
-    {
-      "id": "module_firmware",
-      "abbrev": "MFW",
-      "type": "STRING",
-      "default": ""
     }
   ],
   "config": [
@@ -175,9 +169,33 @@
       "default": ""
     },
     {
-      "id": "unit_module",
-      "type": "STRING",
-      "default": ""
+      "id": "last_arm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_arm_stay",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_disarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_clear_alarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "from_app",
+      "type": "BOOLEAN",
+      "default": "false"
     }
   ]
 }

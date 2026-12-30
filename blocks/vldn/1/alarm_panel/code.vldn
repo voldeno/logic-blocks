@@ -43,19 +43,20 @@
 //   unit_fault      the fault value to publish
 //   unit_result     outcome of the last command, 0 when the panel took it
 //   unit_model      maker and model of the panel, as a text to show
-//   unit_firmware   firmware version of the panel
-//   unit_module     firmware version of the module the driver talks to
-// The last three stay empty when the panel does not tell, and keep their value
+//   unit_firmware   firmware versions of the panel and of the module the driver
+//                   talks to, as a text to show
+// The last two stay empty when the panel does not tell, and keep their value
 // while it is away.
 //
 // And it publishes the readings the bound blocks use. The bitmap kinds hold one
 // bit per partition, input or output:
 //   online    key 0: the panel answers
-//   p.armed  p.stay  p.night  p.exit  p.entry  p.alarm  p.fire  p.alarm_mem
-//   p.violated     an input of the partition is active
-//   p.result       outcome of the last command for the partition
-//   i.active  i.tamper  i.alarm  i.bypass  i.result
-//   o.state   o.result
+//   partition.armed  partition.stay  partition.night  partition.exit
+//   partition.entry  partition.alarm  partition.fire  partition.alarm_memory
+//   partition.violated   an input of the partition is active
+//   partition.result     outcome of the last command for the partition
+//   input.active  input.tamper  input.alarm  input.bypass  input.result
+//   output.state  output.result
 // A result is 0 when the panel took the command, otherwise the fault to show.
 //
 // Faults, here and on the bound blocks:
@@ -125,7 +126,6 @@ fn publish() {
     output::set("fault", fault)
     output::set("model", state::get("unit_model"))
     output::set("firmware", state::get("unit_firmware"))
-    output::set("module_firmware", state::get("unit_module"))
 }
 
 extern fn std::on_driver_update() {
@@ -144,7 +144,7 @@ fn done_partitions(mask, rc) {
     n = 1
     while (rc != 0 and n <= 32) {
         if ((mask shr (n - 1)) & 1 == 1) {
-            gateway::publish("p.result", n, rc)
+            gateway::publish("partition.result", n, rc)
         }
         n += 1
     }
@@ -177,7 +177,7 @@ extern fn partition_clear_alarm(number) {
 extern fn output_set(number, on) {
     rc = std::invoke("panel_output_set", math::int(number), on)
     if (rc != 0) {
-        gateway::publish("o.result", math::int(number), rc)
+        gateway::publish("output.result", math::int(number), rc)
     }
     done(rc)
 }
@@ -185,16 +185,41 @@ extern fn output_set(number, on) {
 extern fn input_bypass(number, on) {
     rc = std::invoke("panel_input_bypass", math::int(number), on)
     if (rc != 0) {
-        gateway::publish("i.result", math::int(number), rc)
+        gateway::publish("input.result", math::int(number), rc)
     }
     done(rc)
 }
 
-// The block's own inputs are pulses: a command goes out on the rising edge.
+extern fn std::on_app_input(channel) {
+    state::set("from_app", true)
+}
+
+// The arming inputs are pulses. A block upstream can repeat a high input without
+// it having changed, which must not send the command again. A tap in the app always
+// counts, and leaves alone what is remembered of the wire.
+fn pressed(channel, from_app) {
+    on = false
+    if (input::value()) {
+        on = true
+    }
+    if (from_app) {
+        return on
+    }
+    id = str::concat("last_", channel)
+    before = state::get(id)
+    if (on != before) {
+        state::set(id, on)
+    }
+    return on and !before
+}
+
+from_app = state::get("from_app")
+state::set("from_app", false)
+
 channel = input::channel()
 publish()
 if (channel == "arm" or channel == "arm_stay" or channel == "disarm" or channel == "clear_alarm") {
-    if (input::value()) {
+    if (pressed(channel, from_app)) {
         mask = whole()
         rc = 1102
         if (mask != 0) {

@@ -18,7 +18,7 @@ fn read(n) {
     if (n < 1) {
         return -1
     }
-    active = gateway::read("i.active", n, "")
+    active = gateway::read("input.active", n, "")
     if (active == "") {
         return -2
     }
@@ -29,7 +29,7 @@ fn tampered(n) {
     if (n < 1) {
         return false
     }
-    return gateway::read("i.tamper", n, false)
+    return gateway::read("input.tamper", n, false)
 }
 
 extern fn gateway::on_update() {

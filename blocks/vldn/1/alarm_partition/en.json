@@ -93,5 +93,36 @@
       "description": "The app asks for the PIN before it disarms"
     }
   ],
-  "state": []
+  "state": [
+    {
+      "id": "last_arm",
+      "name": "Last: Arm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_arm_stay",
+      "name": "Last: Arm stay",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_arm_night",
+      "name": "Last: Arm night",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_disarm",
+      "name": "Last: Disarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_clear_alarm",
+      "name": "Last: Clear alarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "from_app",
+      "name": "From the app",
+      "description": "The input being handled was written by the app"
+    }
+  ]
 }

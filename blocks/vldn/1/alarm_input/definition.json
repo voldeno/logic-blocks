@@ -45,7 +45,7 @@
     {
       "id": "panel",
       "type": "BLOCK_REF",
-      "interface": {
+      "target": {
         "provider": "vldn",
         "version": 1,
         "name": "alarm_panel"
@@ -81,7 +81,8 @@
     {
       "id": "wanted",
       "type": "NUMBER",
-      "default": "-1"
+      "default": "0",
+      "persistent": true
     }
   ]
 }

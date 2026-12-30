@@ -11,16 +11,16 @@ fn publish() {
     n = math::int(config::get("number"))
     // Every reading is fetched on every run: gateway::read is what subscribes to it.
     online = gateway::read("online", 0, false)
-    armed = gateway::read("p.armed", n, false)
-    stay = gateway::read("p.stay", n, false)
-    night = gateway::read("p.night", n, false)
-    exit = gateway::read("p.exit", n, false)
-    entry = gateway::read("p.entry", n, false)
-    alarm = gateway::read("p.alarm", n, false)
-    fire = gateway::read("p.fire", n, false)
-    memory = gateway::read("p.alarm_mem", n, false)
-    violated = gateway::read("p.violated", n, false)
-    result = gateway::read("p.result", n, 0)
+    armed = gateway::read("partition.armed", n, false)
+    stay = gateway::read("partition.stay", n, false)
+    night = gateway::read("partition.night", n, false)
+    exit = gateway::read("partition.exit", n, false)
+    entry = gateway::read("partition.entry", n, false)
+    alarm = gateway::read("partition.alarm", n, false)
+    fire = gateway::read("partition.fire", n, false)
+    memory = gateway::read("partition.alarm_memory", n, false)
+    violated = gateway::read("partition.violated", n, false)
+    result = gateway::read("partition.result", n, 0)
 
     if (config::get("panel") == "") {
         output::set("fault", 1100)
@@ -59,11 +59,36 @@ extern fn gateway::on_update() {
     publish()
 }
 
-// The inputs are pulses: a command goes out on the rising edge.
+extern fn std::on_app_input(channel) {
+    state::set("from_app", true)
+}
+
+// The arming inputs are pulses. A block upstream can repeat a high input without
+// it having changed, which must not send the command again. A tap in the app always
+// counts, and leaves alone what is remembered of the wire.
+fn pressed(channel, from_app) {
+    on = false
+    if (input::value()) {
+        on = true
+    }
+    if (from_app) {
+        return on
+    }
+    id = str::concat("last_", channel)
+    before = state::get(id)
+    if (on != before) {
+        state::set(id, on)
+    }
+    return on and !before
+}
+
+from_app = state::get("from_app")
+state::set("from_app", false)
+
 channel = input::channel()
 publish()
 if (channel == "arm" or channel == "arm_stay" or channel == "arm_night" or channel == "disarm" or channel == "clear_alarm") {
-    if (input::value()) {
+    if (pressed(channel, from_app)) {
         n = math::int(config::get("number"))
         if (channel == "arm") {
             gateway::invoke("partition_arm", n, 1)

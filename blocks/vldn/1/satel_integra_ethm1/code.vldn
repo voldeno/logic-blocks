@@ -49,43 +49,43 @@ fn is_wide_kind(cmd) {
 
 fn point_kind(cmd) {
     if (cmd == 0x00) {
-        return "i.active"
+        return "input.active"
     }
     if (cmd == 0x01) {
-        return "i.tamper"
+        return "input.tamper"
     }
     if (cmd == 0x02) {
-        return "i.alarm"
+        return "input.alarm"
     }
     if (cmd == 0x06) {
-        return "i.bypass"
+        return "input.bypass"
     }
     if (cmd == 0x0A) {
-        return "p.armed"
+        return "partition.armed"
     }
     if (cmd == 0x0B) {
-        return "p.stay"
+        return "partition.stay"
     }
     if (cmd == 0x0C) {
-        return "p.night"
+        return "partition.night"
     }
     if (cmd == 0x0E) {
-        return "p.entry"
+        return "partition.entry"
     }
     if (cmd == 0x13) {
-        return "p.alarm"
+        return "partition.alarm"
     }
     if (cmd == 0x14) {
-        return "p.fire"
+        return "partition.fire"
     }
     if (cmd == 0x15) {
-        return "p.alarm_mem"
+        return "partition.alarm_memory"
     }
     if (cmd == 0x17) {
-        return "o.state"
+        return "output.state"
     }
     if (cmd == 0x25) {
-        return "p.violated"
+        return "partition.violated"
     }
     return ""
 }
@@ -391,17 +391,17 @@ fn report(cmd, target, result) {
         n = 1
         while (n <= 32) {
             if ((target shr (n - 1)) & 1 == 1) {
-                gateway::publish("p.result", n, result)
+                gateway::publish("partition.result", n, result)
             }
             n += 1
         }
         return changed
     }
     if (cmd == 0x88 or cmd == 0x89) {
-        gateway::publish("o.result", target, result)
+        gateway::publish("output.result", target, result)
         return changed
     }
-    gateway::publish("i.result", target, result)
+    gateway::publish("input.result", target, result)
     return changed
 }
 
@@ -593,6 +593,7 @@ fn connect() {
     state::set("drv_reached", false)
     state::set("drv_unit", array::new())
     state::set("drv_garbled", false)
+    state::set("drv_module", "")
     state::set("drv_counter", 0)
     state::set("drv_id", random_byte())
     state::set("drv_peer", 0)
@@ -694,7 +695,7 @@ fn on_status(cmd, frame) {
         } else {
             state::set("drv_exit_short", mask_of(frame))
         }
-        gateway::publish_bits("p.exit", bytes_of(state::get("drv_exit_long") | state::get("drv_exit_short")))
+        gateway::publish_bits("partition.exit", bytes_of(state::get("drv_exit_long") | state::get("drv_exit_short")))
     } else {
         data = array::new()
         any = false
@@ -783,20 +784,23 @@ fn on_frame(frame) {
     wait = state::get("drv_wait")
     state::set("drv_missed", 0)
     if (phase == 1 and cmd == 0x7C) {
-        changed = 0
         if (n == 13) {
             state::set("drv_wide", array::get_at(frame, 12) & 1 == 1)
-            changed = set_unit("unit_module", version_text(frame, 1))
+            state::set("drv_module", version_text(frame, 1))
         }
         state::set("drv_phase", 2)
         send(array::new(0x7E))
-        return changed
+        return 0
     }
     if (phase == 2 and cmd == 0x7E) {
         state::set("drv_wait", -1)
         changed = 0
         if (n == 15) {
-            changed = set_unit("unit_firmware", version_text(frame, 2))
+            firmware = version_text(frame, 2)
+            if (state::get("drv_module") != "") {
+                firmware = str::fmt("{}, ETHM {}", firmware, state::get("drv_module"))
+            }
+            changed = set_unit("unit_firmware", firmware)
         }
         // 32 bytes go only to an Integra 256 Plus, whatever the module can do.
         if (n > 1) {

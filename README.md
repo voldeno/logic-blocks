@@ -245,6 +245,17 @@ contract every air conditioner implementation has to satisfy, and
 for `blocks/vldn/1/light` and `blocks/vldn/1/tapo_light`, which drives TP-Link
 Tapo bulbs over KLAP.
 
+### Input from the app
+
+An input run does not tell whether a wire or the app wrote the value. A block that
+has to know declares `extern fn std::on_app_input(channel)`. The runtime calls it
+right before every value the app writes to an input of a process block, and the
+block's normal run follows. The hook is there to set the state: outputs it sets are
+not passed on. Older firmware never calls it, so the block has to work without it too.
+
+A wire can repeat a value that did not change. A block that sends commands has to
+compare the input with what it last saw, as `blocks/vldn/1/alarm_partition` does.
+
 ### Connections that stay open
 
 A block or a driver can keep a `tcp::*` connection and use `callback::set` at the
@@ -265,11 +276,11 @@ by a config of type `BLOCK_REF`, picked from a list in the editor:
 ```json
 {
   "id": "panel", "type": "BLOCK_REF", "default": "",
-  "interface": { "provider": "vldn", "version": 1, "name": "alarm_panel" }
+  "target": { "provider": "vldn", "version": 1, "name": "alarm_panel" }
 }
 ```
 
-`interface` says which block may be picked. A block or an implementation can be
+`target` says which block may be picked. A block or an implementation can be
 bound to one gateway: the first `BLOCK_REF` in its config counts.
 
 Upwards, the gateway publishes **readings** and the bound blocks read them:
@@ -284,7 +295,8 @@ Upwards, the gateway publishes **readings** and the bound blocks read them:
 `gateway::read` also subscribes to the reading. When it changes, `extern fn
 gateway::on_update()` runs on the reader, and it also runs once after every
 deployment. So fetch every reading on every run, before the first `return`. In an
-implementation the return value of the hook means the same as a completion's.
+implementation the return value of the hook means the same as a completion's. The
+hook is optional: a reader without it is not told about changes.
 
 Both the gateway block and its implementation can publish; the readings belong to
 the block either way.

@@ -216,6 +216,11 @@
       "id": "drv_next_activation_ts",
       "type": "NUMBER",
       "default": "0"
+    },
+    {
+      "id": "drv_module",
+      "type": "STRING",
+      "default": ""
     }
   ]
 }

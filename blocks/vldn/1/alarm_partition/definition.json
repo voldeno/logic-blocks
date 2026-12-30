@@ -94,7 +94,7 @@
     {
       "id": "panel",
       "type": "BLOCK_REF",
-      "interface": {
+      "target": {
         "provider": "vldn",
         "version": 1,
         "name": "alarm_panel"
@@ -133,5 +133,41 @@
       "default": "true"
     }
   ],
-  "state": []
+  "state": [
+    {
+      "id": "last_arm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_arm_stay",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_arm_night",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_disarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_clear_alarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "from_app",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ]
 }

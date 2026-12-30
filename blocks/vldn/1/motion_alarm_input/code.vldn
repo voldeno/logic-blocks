@@ -21,8 +21,8 @@ fn report(motion, tamper, fault) {
 extern fn gateway::on_update() {
     n = math::int(config::get("input"))
     online = gateway::read("online", 0, false)
-    active = gateway::read("i.active", n, "")
-    tamper = gateway::read("i.tamper", n, false)
+    active = gateway::read("input.active", n, "")
+    tamper = gateway::read("input.tamper", n, false)
     if (config::get("panel") == "") {
         return report(0, false, 1100)
     }

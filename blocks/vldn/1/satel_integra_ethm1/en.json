@@ -179,6 +179,11 @@
       "id": "drv_next_activation_ts",
       "name": "Next activation",
       "description": "Timestamp of the next activation in seconds since epoch"
+    },
+    {
+      "id": "drv_module",
+      "name": "Module version",
+      "description": "Firmware version of the module, until the panel tells its own"
     }
   ]
 }

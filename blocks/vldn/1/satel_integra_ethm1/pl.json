@@ -179,6 +179,11 @@
       "id": "drv_next_activation_ts",
       "name": "Następna aktywacja",
       "description": "Znacznik czasu następnej aktywacji w sekundach od epoki"
+    },
+    {
+      "id": "drv_module",
+      "name": "Wersja modułu",
+      "description": "Wersja oprogramowania modułu, do czasu odczytania wersji centrali"
     }
   ]
 }
