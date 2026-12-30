@@ -77,6 +77,24 @@
       "abbrev": "F",
       "type": "NUMBER",
       "default": "0"
+    },
+    {
+      "id": "model",
+      "abbrev": "MDL",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "firmware",
+      "abbrev": "FW",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "module_firmware",
+      "abbrev": "MFW",
+      "type": "STRING",
+      "default": ""
     }
   ],
   "config": [
@@ -145,6 +163,21 @@
       "id": "unit_fault",
       "type": "NUMBER",
       "default": "0"
+    },
+    {
+      "id": "unit_model",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "unit_firmware",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "unit_module",
+      "type": "STRING",
+      "default": ""
     }
   ]
 }

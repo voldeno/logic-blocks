@@ -42,6 +42,11 @@
 //   unit_trouble    the panel reports a trouble
 //   unit_fault      the fault value to publish
 //   unit_result     outcome of the last command, 0 when the panel took it
+//   unit_model      maker and model of the panel, as a text to show
+//   unit_firmware   firmware version of the panel
+//   unit_module     firmware version of the module the driver talks to
+// The last three stay empty when the panel does not tell, and keep their value
+// while it is away.
 //
 // And it publishes the readings the bound blocks use. The bitmap kinds hold one
 // bit per partition, input or output:
@@ -118,6 +123,9 @@ fn publish() {
     output::set("trouble", state::get("unit_trouble"))
     output::set("connected", state::get("unit_connected"))
     output::set("fault", fault)
+    output::set("model", state::get("unit_model"))
+    output::set("firmware", state::get("unit_firmware"))
+    output::set("module_firmware", state::get("unit_module"))
 }
 
 extern fn std::on_driver_update() {

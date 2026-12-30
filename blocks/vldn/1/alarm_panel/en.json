@@ -62,6 +62,21 @@
       "id": "fault",
       "name": "Fault",
       "description": "0 - all is well. Connection: 1010 - cannot reach the module (address, port, network), 1011 - the module connects but does not answer (e.g. another encryption setting), 1012 - module busy with another client, 1013 - connection lost, 1014 - states read in part, 1015 - wrong integration key. Commands: 1 - unknown code, 17 and 18 - cannot arm, 1001 - wrong or missing code, 1002 - no answer, 1003 - too many commands. Configuration: 1000 - implementation, 1102 - partitions. Other values come from the panel"
+    },
+    {
+      "id": "model",
+      "name": "Model",
+      "description": "Maker and model of the panel, for example Satel INTEGRA 128 Plus. Empty until the first connection"
+    },
+    {
+      "id": "firmware",
+      "name": "Firmware version",
+      "description": "Version and date of the panel firmware"
+    },
+    {
+      "id": "module_firmware",
+      "name": "Module version",
+      "description": "Version and date of the firmware of the panel communication module"
     }
   ],
   "config": [
@@ -123,6 +138,21 @@
       "id": "unit_fault",
       "name": "Reported fault",
       "description": "Fault reported by the implementation"
+    },
+    {
+      "id": "unit_model",
+      "name": "Model read",
+      "description": "Model of the panel read by the implementation"
+    },
+    {
+      "id": "unit_firmware",
+      "name": "Version read",
+      "description": "Firmware version of the panel read by the implementation"
+    },
+    {
+      "id": "unit_module",
+      "name": "Module version read",
+      "description": "Firmware version of the module read by the implementation"
     }
   ]
 }

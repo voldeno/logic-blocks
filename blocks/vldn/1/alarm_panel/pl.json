@@ -62,6 +62,21 @@
       "id": "fault",
       "name": "Usterka",
       "description": "0 - wszystko działa. Połączenie: 1010 - brak połączenia z modułem (adres, port, sieć), 1011 - moduł łączy się, ale nie odpowiada (np. inne ustawienie szyfrowania), 1012 - moduł zajęty przez innego klienta, 1013 - utrata łączności, 1014 - niepełny odczyt stanów, 1015 - zły klucz integracji. Polecenia: 1 - nieznany kod, 17 i 18 - nie można uzbroić, 1001 - brak lub błędny kod, 1002 - brak odpowiedzi, 1003 - zbyt wiele poleceń. Konfiguracja: 1000 - implementacja, 1102 - strefy. Inne pochodzą z centrali"
+    },
+    {
+      "id": "model",
+      "name": "Model",
+      "description": "Producent i model centrali, na przykład Satel INTEGRA 128 Plus. Puste do pierwszego połączenia"
+    },
+    {
+      "id": "firmware",
+      "name": "Wersja oprogramowania",
+      "description": "Wersja i data oprogramowania centrali"
+    },
+    {
+      "id": "module_firmware",
+      "name": "Wersja modułu",
+      "description": "Wersja i data oprogramowania modułu komunikacyjnego centrali"
     }
   ],
   "config": [
@@ -123,6 +138,21 @@
       "id": "unit_fault",
       "name": "Zgłoszona usterka",
       "description": "Usterka zgłoszona przez implementację"
+    },
+    {
+      "id": "unit_model",
+      "name": "Odczytany model",
+      "description": "Model centrali odczytany przez implementację"
+    },
+    {
+      "id": "unit_firmware",
+      "name": "Odczytana wersja",
+      "description": "Wersja oprogramowania centrali odczytana przez implementację"
+    },
+    {
+      "id": "unit_module",
+      "name": "Odczytana wersja modułu",
+      "description": "Wersja oprogramowania modułu odczytana przez implementację"
     }
   ]
 }

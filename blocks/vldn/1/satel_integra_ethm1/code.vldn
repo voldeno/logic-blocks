@@ -724,6 +724,55 @@ fn on_status(cmd, frame) {
     return changed + mark_seen(cmd)
 }
 
+fn digit(byte) {
+    if (byte >= 0x30 and byte <= 0x39) {
+        return byte - 0x30
+    }
+    return "?"
+}
+
+// Eleven digits, e.g. 12320120527, stand for 1.23 2012-05-27.
+fn version_text(frame, at) {
+    d = array::new()
+    i = 0
+    while (i < 11) {
+        array::append(d, digit(array::get_at(frame, at + i)))
+        i += 1
+    }
+    version = str::fmt("{}.{}{}", array::get_at(d, 0), array::get_at(d, 1), array::get_at(d, 2))
+    year = str::fmt("{}{}{}{}", array::get_at(d, 3), array::get_at(d, 4), array::get_at(d, 5), array::get_at(d, 6))
+    day = str::fmt("{}{}-{}{}", array::get_at(d, 7), array::get_at(d, 8), array::get_at(d, 9), array::get_at(d, 10))
+    return str::fmt("{} {}-{}", version, year, day)
+}
+
+fn model_text(type) {
+    if (type == 0) {
+        return "Satel INTEGRA 24"
+    }
+    if (type == 1) {
+        return "Satel INTEGRA 32"
+    }
+    if (type == 2) {
+        return "Satel INTEGRA 64"
+    }
+    if (type == 3) {
+        return "Satel INTEGRA 128"
+    }
+    if (type == 4 or type == 132) {
+        return "Satel INTEGRA 128-WRL"
+    }
+    if (type == 66) {
+        return "Satel INTEGRA 64 Plus"
+    }
+    if (type == 67) {
+        return "Satel INTEGRA 128 Plus"
+    }
+    if (type == 72) {
+        return "Satel INTEGRA 256 Plus"
+    }
+    return str::fmt("Satel INTEGRA ({})", type)
+}
+
 fn on_frame(frame) {
     if (!crc_ok(frame)) {
         return 0
@@ -734,23 +783,30 @@ fn on_frame(frame) {
     wait = state::get("drv_wait")
     state::set("drv_missed", 0)
     if (phase == 1 and cmd == 0x7C) {
+        changed = 0
         if (n == 13) {
             state::set("drv_wide", array::get_at(frame, 12) & 1 == 1)
+            changed = set_unit("unit_module", version_text(frame, 1))
         }
         state::set("drv_phase", 2)
         send(array::new(0x7E))
-        return 0
+        return changed
     }
     if (phase == 2 and cmd == 0x7E) {
         state::set("drv_wait", -1)
+        changed = 0
+        if (n == 15) {
+            changed = set_unit("unit_firmware", version_text(frame, 2))
+        }
         // 32 bytes go only to an Integra 256 Plus, whatever the module can do.
         if (n > 1) {
+            changed = changed + set_unit("unit_model", model_text(array::get_at(frame, 1)))
             if (array::get_at(frame, 1) != 72) {
                 state::set("drv_wide", false)
             }
         }
         start_running()
-        return 0
+        return changed
     }
     if (phase != 3) {
         return 0
