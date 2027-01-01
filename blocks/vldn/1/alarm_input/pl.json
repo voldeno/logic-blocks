@@ -32,6 +32,11 @@
       "id": "fault",
       "name": "Usterka",
       "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą (przyczynę podaje usterka bloku centrali), 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1002 - brak odpowiedzi na polecenie, 1100 - nie wybrano centrali, 1101 - brak takiego numeru w centrali; pełna lista jest w opisie bloku centrali"
+    },
+    {
+      "id": "partition",
+      "name": "Strefa",
+      "description": "Strefa, do której należy wejście, 0 gdy centrala jej nie podaje"
     }
   ],
   "config": [
@@ -46,11 +51,28 @@
       "description": "Numer wejścia w centrali"
     }
   ],
+  "ui": [
+    {
+      "id": "pin_to_bypass",
+      "name": "Potwierdzanie blokady",
+      "description": "Aplikacja prosi o potwierdzenie przed zablokowaniem wejścia"
+    }
+  ],
   "state": [
     {
       "id": "wanted",
       "name": "Ostatnie żądanie",
       "description": "Ostatnio zażądany stan, -1 gdy brak"
+    },
+    {
+      "id": "asked",
+      "name": "Zapytano o strefę",
+      "description": "Centrala została zapytana o strefę w ramach tego połączenia"
+    },
+    {
+      "id": "from_app",
+      "name": "Z aplikacji",
+      "description": "Obsługiwane wejście zostało zapisane przez aplikację"
     }
   ]
 }

@@ -38,14 +38,24 @@ extern fn gateway::on_update() {
     publish()
 }
 
+extern fn std::on_app_input(channel) {
+    state::set("from_app", true)
+}
+
 // The state input is followed only when it changes, also over a restart. In between
-// the panel is free to switch the output by itself.
+// the panel is free to switch the output by itself. A tap
+// in the app always counts, and leaves alone what is remembered of the wire.
+from_app = state::get("from_app")
+state::set("from_app", false)
+
 publish()
 if (input::channel() == "state") {
     n = math::int(config::get("number"))
     value = input::value()
     wanted = math::int(value)
-    if (wanted != state::get("wanted")) {
+    if (from_app) {
+        gateway::invoke("output_set", n, value)
+    } else if (wanted != state::get("wanted")) {
         state::set("wanted", wanted)
         gateway::invoke("output_set", n, value)
     }

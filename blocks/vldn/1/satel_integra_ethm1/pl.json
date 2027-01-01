@@ -184,6 +184,21 @@
       "id": "drv_module",
       "name": "Wersja modułu",
       "description": "Wersja oprogramowania modułu, do czasu odczytania wersji centrali"
+    },
+    {
+      "id": "drv_names",
+      "name": "Kolejka pytań o strefę",
+      "description": "Wejścia, których strefa nie została jeszcze odczytana"
+    },
+    {
+      "id": "drv_name",
+      "name": "Odczytywana strefa",
+      "description": "Wejście, którego dotyczy pytanie czekające na odpowiedź"
+    },
+    {
+      "id": "drv_names_off",
+      "name": "Brak stref",
+      "description": "Moduł nie odpowiada na pytania o strefy"
     }
   ]
 }

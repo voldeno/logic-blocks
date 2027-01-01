@@ -1,6 +1,7 @@
 {
   "name": "Alarm panel output",
   "group": "process",
+  "widget": true,
   "inputs": [
     {
       "id": "state",
@@ -59,12 +60,24 @@
       }
     }
   ],
+  "ui": [
+    {
+      "id": "switchable",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ],
   "state": [
     {
       "id": "wanted",
       "type": "NUMBER",
       "default": "0",
       "persistent": true
+    },
+    {
+      "id": "from_app",
+      "type": "BOOLEAN",
+      "default": "false"
     }
   ]
 }

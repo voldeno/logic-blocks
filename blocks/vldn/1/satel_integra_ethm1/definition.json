@@ -221,6 +221,21 @@
       "id": "drv_module",
       "type": "STRING",
       "default": ""
+    },
+    {
+      "id": "drv_names",
+      "type": "ARRAY",
+      "default": ""
+    },
+    {
+      "id": "drv_name",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_names_off",
+      "type": "BOOLEAN",
+      "default": "false"
     }
   ]
 }

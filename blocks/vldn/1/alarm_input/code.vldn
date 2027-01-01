@@ -4,6 +4,10 @@
 // Motion detectors and window contacts are better off as motion_sensor and
 // door_window, whose implementations use the same readings.
 //
+// The partition output tells which partition the input belongs to, if the panel
+// says so. The block asks once on every connection, as this can change only when
+// the panel is reprogrammed.
+//
 // While the panel cannot be reached the outputs keep their last values and the
 // fault output says -1. Other faults are listed in the alarm_panel block.
 
@@ -16,18 +20,24 @@ fn publish() {
     alarm = gateway::read("input.alarm", n, false)
     bypassed = gateway::read("input.bypass", n, false)
     result = gateway::read("input.result", n, 0)
+    partition = gateway::read("input.partition", n, 0)
 
     if (config::get("panel") == "") {
         output::set("fault", 1100)
         return
     }
     if (!online) {
+        state::set("asked", false)
         output::set("fault", -1)
         return
     }
     if (active == "") {
         output::set("fault", 1101)
         return
+    }
+    if (!state::get("asked")) {
+        state::set("asked", true)
+        gateway::invoke("input_partition", n)
     }
     output::set("active", active)
     output::set("tamper", tamper)
@@ -38,20 +48,31 @@ fn publish() {
         result = 0
     }
     output::set("fault", result)
+    output::set("partition", partition)
 }
 
 extern fn gateway::on_update() {
     publish()
 }
 
+extern fn std::on_app_input(channel) {
+    state::set("from_app", true)
+}
+
 // The bypass input is followed only when it changes, also over a restart. In between
 // the panel's own keypad is free to bypass the input or to take the bypass back.
+// A tap in the app always counts, and leaves alone what is remembered of the wire.
+from_app = state::get("from_app")
+state::set("from_app", false)
+
 publish()
 if (input::channel() == "bypass") {
     n = math::int(config::get("number"))
     value = input::value()
     wanted = math::int(value)
-    if (wanted != state::get("wanted")) {
+    if (from_app) {
+        gateway::invoke("input_bypass", n, value)
+    } else if (wanted != state::get("wanted")) {
         state::set("wanted", wanted)
         gateway::invoke("input_bypass", n, value)
     }

@@ -31,11 +31,23 @@
       "description": "Number of the output in the panel"
     }
   ],
+  "ui": [
+    {
+      "id": "switchable",
+      "name": "Can be switched",
+      "description": "The app offers a switch. Turn on only for an output of a controllable type."
+    }
+  ],
   "state": [
     {
       "id": "wanted",
       "name": "Last request",
       "description": "Last state asked for, -1 when none"
+    },
+    {
+      "id": "from_app",
+      "name": "From the app",
+      "description": "The input being handled was written by the app"
     }
   ]
 }

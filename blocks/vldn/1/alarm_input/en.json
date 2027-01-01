@@ -32,6 +32,11 @@
       "id": "fault",
       "name": "Fault",
       "description": "0 when all is well, -1 when the panel cannot be reached (the fault of the panel block says why), 1 - unknown user code, 17 and 18 - cannot arm, 1002 - no answer to the command, 1100 - no panel picked, 1101 - no such number in the panel; the full list is in the documentation of the alarm panel block"
+    },
+    {
+      "id": "partition",
+      "name": "Partition",
+      "description": "Partition the input belongs to, 0 when the panel does not tell"
     }
   ],
   "config": [
@@ -46,11 +51,28 @@
       "description": "Number of the input in the panel"
     }
   ],
+  "ui": [
+    {
+      "id": "pin_to_bypass",
+      "name": "Confirm bypass",
+      "description": "The app asks for confirmation before it bypasses the input"
+    }
+  ],
   "state": [
     {
       "id": "wanted",
       "name": "Last request",
       "description": "Last state asked for, -1 when none"
+    },
+    {
+      "id": "asked",
+      "name": "Partition asked for",
+      "description": "The panel was asked for the partition on this connection"
+    },
+    {
+      "id": "from_app",
+      "name": "From the app",
+      "description": "The input being handled was written by the app"
     }
   ]
 }

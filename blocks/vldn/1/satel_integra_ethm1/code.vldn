@@ -16,6 +16,7 @@
 //              3 running
 //   drv_wait   command waiting for its answer, -1 when none
 //   drv_reads  status commands to read, bit n for command n
+//   drv_names  inputs whose partition is to be read (0xEE), after all the rest
 //
 // Time is kept by the activations, once a second. Only the first frame asks for a
 // report of its sending: it tells a module that cannot be reached from one that
@@ -469,6 +470,22 @@ fn pump() {
     if (state::get("drv_poll")) {
         state::set("drv_poll", false)
         send(array::new(0x7F))
+        return 0
+    }
+    names = state::get("drv_names")
+    n = array::len(names)
+    if (n > 0) {
+        number = array::get_at(names, 0)
+        rest = array::new()
+        i = 1
+        while (i < n) {
+            array::append(rest, array::get_at(names, i))
+            i += 1
+        }
+        state::set("drv_names", rest)
+        state::set("drv_name", number)
+        // Kind 5: an input together with its partition. Input 256 goes as 0.
+        send(array::new(0xEE, 5, number & 0xFF))
     }
     return 0
 }
@@ -545,6 +562,26 @@ extern fn panel_input_bypass(number, on) {
     return enqueue(0x87, number)
 }
 
+// Accepts the work like the functions above. What the panel does not tell is
+// published as 0.
+extern fn panel_input_partition(number) {
+    if (number < 1 or number > max_number()) {
+        return 8
+    }
+    if (!state::get("unit_connected")) {
+        return -1
+    }
+    if (state::get("drv_names_off")) {
+        gateway::publish("input.partition", number, 0)
+        return 0
+    }
+    names = state::get("drv_names")
+    array::append(names, number)
+    state::set("drv_names", names)
+    pump()
+    return 0
+}
+
 // ---- connection ----
 
 fn disconnect(fault) {
@@ -552,7 +589,7 @@ fn disconnect(fault) {
     if (state::get("unit_fault") != fault) {
         std::print(str::fmt("satel {}: disconnected, phase {}, fault {}", config::get("host"), state::get("drv_phase"), fault))
     }
-    if (state::get("drv_wait") >= 0x80) {
+    if (state::get("drv_wait") >= 0x80 and state::get("drv_wait") != 0xEE) {
         report(state::get("drv_cmd"), state::get("drv_target"), -1)
     }
     queue = state::get("drv_queue")
@@ -562,6 +599,7 @@ fn disconnect(fault) {
         i += 2
     }
     state::set("drv_queue", array::new())
+    state::set("drv_names", array::new())
     state::set("drv_phase", 0)
     state::set("drv_wait", -1)
     state::set("drv_cmd", -1)
@@ -605,6 +643,7 @@ fn connect() {
     state::set("drv_reads", 0)
     state::set("drv_subscribe", false)
     state::set("drv_poll", false)
+    state::set("drv_names_off", false)
     state::set("drv_push", true)
     state::set("drv_wide", false)
     state::set("drv_phase", 1)
@@ -831,6 +870,15 @@ fn on_frame(frame) {
             }
             return 0
         }
+        // 17 and 18 are about arming, so they belong to the command before.
+        if (wait == 0xEE and result != 17 and result != 18) {
+            state::set("drv_wait", -1)
+            gateway::publish("input.partition", state::get("drv_name"), 0)
+            return 0
+        }
+        if (wait == 0xEE) {
+            return report(state::get("drv_cmd"), state::get("drv_target"), result)
+        }
         if (wait >= 0x80) {
             state::set("drv_wait", -1)
         }
@@ -860,6 +908,18 @@ fn on_frame(frame) {
     }
     if (cmd == wait) {
         state::set("drv_wait", -1)
+    }
+    if (cmd == 0xEE and wait == 0xEE) {
+        // kind, number, function, 16 bytes of the name, partition
+        partition = 0
+        if (n == 21) {
+            partition = array::get_at(frame, 20)
+        }
+        if (partition > 32) {
+            partition = 0
+        }
+        gateway::publish("input.partition", state::get("drv_name"), partition)
+        return 0
     }
     if (cmd > 0x2F) {
         return 0
@@ -944,6 +1004,20 @@ fn on_timeout(wait) {
     }
     if (phase == 2) {
         return disconnect(silence())
+    }
+    if (wait == 0xEE) {
+        // A module that does not know the question stays silent. That is no sign
+        // of a lost connection, but there is no use in asking again.
+        state::set("drv_names_off", true)
+        gateway::publish("input.partition", state::get("drv_name"), 0)
+        names = state::get("drv_names")
+        i = 0
+        while (i < array::len(names)) {
+            gateway::publish("input.partition", array::get_at(names, i), 0)
+            i += 1
+        }
+        state::set("drv_names", array::new())
+        return 0
     }
     changed = 0
     if (wait >= 0x80) {

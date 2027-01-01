@@ -1,6 +1,7 @@
 {
   "name": "Alarm panel input",
   "group": "process",
+  "widget": true,
   "inputs": [
     {
       "id": "bypass",
@@ -37,6 +38,12 @@
     {
       "id": "fault",
       "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "partition",
+      "abbrev": "P",
       "type": "NUMBER",
       "default": "0"
     }
@@ -77,12 +84,29 @@
       }
     }
   ],
+  "ui": [
+    {
+      "id": "pin_to_bypass",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
   "state": [
     {
       "id": "wanted",
       "type": "NUMBER",
       "default": "0",
       "persistent": true
+    },
+    {
+      "id": "asked",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "from_app",
+      "type": "BOOLEAN",
+      "default": "false"
     }
   ]
 }

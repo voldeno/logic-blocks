@@ -31,11 +31,23 @@
       "description": "Numer wyjścia w centrali"
     }
   ],
+  "ui": [
+    {
+      "id": "switchable",
+      "name": "Sterowanie z aplikacji",
+      "description": "Aplikacja pokazuje przełącznik. Włącz tylko dla wyjścia, którym centrala pozwala sterować."
+    }
+  ],
   "state": [
     {
       "id": "wanted",
       "name": "Ostatnie żądanie",
       "description": "Ostatnio zażądany stan, -1 gdy brak"
+    },
+    {
+      "id": "from_app",
+      "name": "Z aplikacji",
+      "description": "Obsługiwane wejście zostało zapisane przez aplikację"
     }
   ]
 }

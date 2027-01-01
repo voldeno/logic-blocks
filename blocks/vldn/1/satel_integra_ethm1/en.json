@@ -184,6 +184,21 @@
       "id": "drv_module",
       "name": "Module version",
       "description": "Firmware version of the module, until the panel tells its own"
+    },
+    {
+      "id": "drv_names",
+      "name": "Partition queue",
+      "description": "Inputs whose partition is still to be read"
+    },
+    {
+      "id": "drv_name",
+      "name": "Partition being read",
+      "description": "Input the question waiting for its answer is about"
+    },
+    {
+      "id": "drv_names_off",
+      "name": "No partitions",
+      "description": "The module does not answer questions about partitions"
     }
   ]
 }
