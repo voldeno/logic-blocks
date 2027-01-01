@@ -3,13 +3,13 @@
   "inputs": [
     {
       "id": "arm",
-      "name": "Arm",
-      "description": "Arms fully on a rising edge"
+      "name": "Arm away",
+      "description": "Away mode: arms all detectors, on a rising edge"
     },
     {
       "id": "arm_stay",
       "name": "Arm stay",
-      "description": "Arms with people inside on a rising edge"
+      "description": "Stay mode: arms without the interior detectors, on a rising edge"
     },
     {
       "id": "disarm",
@@ -146,7 +146,7 @@
     },
     {
       "id": "last_arm",
-      "name": "Last: Arm",
+      "name": "Last: Arm away",
       "description": "Last value of the input, which tells a new pulse from a repeated one"
     },
     {

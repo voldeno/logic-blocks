@@ -3,18 +3,18 @@
   "inputs": [
     {
       "id": "arm",
-      "name": "Arm",
-      "description": "Arms fully on a rising edge"
+      "name": "Arm away",
+      "description": "Away mode: arms all detectors, on a rising edge"
     },
     {
       "id": "arm_stay",
       "name": "Arm stay",
-      "description": "Arms with people inside on a rising edge"
+      "description": "Stay mode: arms without the interior detectors, on a rising edge"
     },
     {
       "id": "arm_night",
       "name": "Arm night",
-      "description": "Arms with people inside and without the entry delay on a rising edge"
+      "description": "Night mode: as stay, without the entry delay, on a rising edge"
     },
     {
       "id": "disarm",
@@ -36,7 +36,7 @@
     {
       "id": "mode",
       "name": "Mode",
-      "description": "0 - disarmed, 1 - armed fully, 2 - stay, 3 - night"
+      "description": "0 - disarmed, 1 - away, 2 - stay, 3 - night"
     },
     {
       "id": "arming",
@@ -96,7 +96,7 @@
   "state": [
     {
       "id": "last_arm",
-      "name": "Last: Arm",
+      "name": "Last: Arm away",
       "description": "Last value of the input, which tells a new pulse from a repeated one"
     },
     {

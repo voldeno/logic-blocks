@@ -3,18 +3,18 @@
   "inputs": [
     {
       "id": "arm",
-      "name": "Uzbrój",
-      "description": "Uzbraja w pełni na zbocze narastające"
+      "name": "Uzbrój, tryb pełny",
+      "description": "Tryb pełny: uzbraja wszystkie czujki, na zbocze narastające"
     },
     {
       "id": "arm_stay",
-      "name": "Uzbrój, w domu",
-      "description": "Uzbraja z osobami wewnątrz na zbocze narastające"
+      "name": "Uzbrój, tryb domowy",
+      "description": "Tryb domowy: uzbraja bez czujek wewnętrznych, na zbocze narastające"
     },
     {
       "id": "arm_night",
-      "name": "Uzbrój na noc",
-      "description": "Uzbraja z osobami wewnątrz, bez czasu na wejście, na zbocze narastające"
+      "name": "Uzbrój, tryb nocny",
+      "description": "Tryb nocny: jak domowy, bez czasu na wejście, na zbocze narastające"
     },
     {
       "id": "disarm",
@@ -36,7 +36,7 @@
     {
       "id": "mode",
       "name": "Tryb",
-      "description": "0 - rozbrojona, 1 - uzbrojona w pełni, 2 - w domu, 3 - noc"
+      "description": "0 - rozbrojona, 1 - tryb pełny, 2 - tryb domowy, 3 - tryb nocny"
     },
     {
       "id": "arming",
@@ -96,17 +96,17 @@
   "state": [
     {
       "id": "last_arm",
-      "name": "Ostatnio: Uzbrój",
+      "name": "Ostatnio: Uzbrój, tryb pełny",
       "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
     },
     {
       "id": "last_arm_stay",
-      "name": "Ostatnio: Uzbrój, w domu",
+      "name": "Ostatnio: Uzbrój, tryb domowy",
       "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
     },
     {
       "id": "last_arm_night",
-      "name": "Ostatnio: Uzbrój na noc",
+      "name": "Ostatnio: Uzbrój, tryb nocny",
       "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
     },
     {

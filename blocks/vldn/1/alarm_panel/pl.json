@@ -3,13 +3,13 @@
   "inputs": [
     {
       "id": "arm",
-      "name": "Uzbrój",
-      "description": "Uzbraja w pełni na zbocze narastające"
+      "name": "Uzbrój, tryb pełny",
+      "description": "Tryb pełny: uzbraja wszystkie czujki, na zbocze narastające"
     },
     {
       "id": "arm_stay",
-      "name": "Uzbrój, w domu",
-      "description": "Uzbraja z osobami wewnątrz na zbocze narastające"
+      "name": "Uzbrój, tryb domowy",
+      "description": "Tryb domowy: uzbraja bez czujek wewnętrznych, na zbocze narastające"
     },
     {
       "id": "disarm",
@@ -146,12 +146,12 @@
     },
     {
       "id": "last_arm",
-      "name": "Ostatnio: Uzbrój",
+      "name": "Ostatnio: Uzbrój, tryb pełny",
       "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
     },
     {
       "id": "last_arm_stay",
-      "name": "Ostatnio: Uzbrój, w domu",
+      "name": "Ostatnio: Uzbrój, tryb domowy",
       "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
     },
     {
