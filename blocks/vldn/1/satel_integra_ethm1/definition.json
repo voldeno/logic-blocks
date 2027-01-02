@@ -1,0 +1,241 @@
+{
+  "name": "Alarm panel : Satel ETHM-1",
+  "group": "driver",
+  "ioType": "scheduler",
+  "interface": {
+    "provider": "vldn",
+    "version": 1,
+    "name": "alarm_panel"
+  },
+  "config": [
+    {
+      "id": "host",
+      "type": "STRING",
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "port",
+      "type": "NUMBER",
+      "default": "7094",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 65535
+          }
+        ]
+      }
+    },
+    {
+      "id": "user_code",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "code_prefix",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "integration_key",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "force_arm",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "keepalive",
+      "type": "NUMBER",
+      "unit": "s",
+      "default": "10",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 5
+          },
+          {
+            "type": "lte",
+            "value": 60
+          }
+        ]
+      }
+    }
+  ],
+  "state": [
+    {
+      "id": "drv_phase",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_wait",
+      "type": "NUMBER",
+      "default": "-1"
+    },
+    {
+      "id": "drv_started",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_reads",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_seen",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_missed",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_kept",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_closed_at",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_cmd",
+      "type": "NUMBER",
+      "default": "-1"
+    },
+    {
+      "id": "drv_target",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_exit_long",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_exit_short",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_reached",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "drv_unit",
+      "type": "ARRAY",
+      "default": ""
+    },
+    {
+      "id": "drv_garbled",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "drv_counter",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_id",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_peer",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_escape",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "drv_in_frame",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "drv_subscribe",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "drv_poll",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "drv_push",
+      "type": "BOOLEAN",
+      "default": "true"
+    },
+    {
+      "id": "drv_wide",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "drv_rx",
+      "type": "ARRAY",
+      "default": ""
+    },
+    {
+      "id": "drv_queue",
+      "type": "ARRAY",
+      "default": ""
+    },
+    {
+      "id": "drv_last_activation_ts",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_next_activation_ts",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_module",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "drv_names",
+      "type": "ARRAY",
+      "default": ""
+    },
+    {
+      "id": "drv_name",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "drv_names_off",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ]
+}

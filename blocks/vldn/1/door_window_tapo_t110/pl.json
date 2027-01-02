@@ -1,0 +1,18 @@
+{
+  "description": "Odczytuje kontaktron Tapo T110 przez blok huba Tapo. Zmiana jest widoczna z opóźnieniem do interwału odświeżania huba.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "hub",
+      "name": "Hub Tapo",
+      "description": "Blok huba Tapo, z którym sparowane jest urządzenie"
+    },
+    {
+      "id": "device",
+      "name": "Urządzenie",
+      "description": "Nazwa urządzenia z aplikacji Tapo albo jego identyfikator (device ID)"
+    }
+  ],
+  "state": []
+}

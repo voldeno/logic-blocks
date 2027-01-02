@@ -1,0 +1,173 @@
+{
+  "description": "An alarm control panel. Holds the connection to the panel, through the attached implementation, for all the partition, input, output and sensor blocks bound to it, and arms and disarms the panel as a whole.",
+  "inputs": [
+    {
+      "id": "arm",
+      "name": "Arm away",
+      "description": "Away mode: arms all detectors, on a rising edge"
+    },
+    {
+      "id": "arm_stay",
+      "name": "Arm stay",
+      "description": "Stay mode: arms without the interior detectors, on a rising edge"
+    },
+    {
+      "id": "disarm",
+      "name": "Disarm",
+      "description": "Disarms on a rising edge"
+    },
+    {
+      "id": "clear_alarm",
+      "name": "Clear alarm",
+      "description": "Silences and clears the alarm on a rising edge"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "armed",
+      "name": "Armed",
+      "description": "High when all the configured partitions are armed"
+    },
+    {
+      "id": "partially_armed",
+      "name": "Partially armed",
+      "description": "High when only some of the configured partitions are armed"
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "description": "High when any partition is in alarm"
+    },
+    {
+      "id": "fire",
+      "name": "Fire alarm",
+      "description": "High when any partition is in fire alarm"
+    },
+    {
+      "id": "tamper",
+      "name": "Tamper",
+      "description": "High when any input is tampered with"
+    },
+    {
+      "id": "trouble",
+      "name": "Trouble",
+      "description": "High when the panel reports a trouble"
+    },
+    {
+      "id": "connected",
+      "name": "Connected",
+      "description": "High while the panel answers"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 - all is well. Connection: 1010 - cannot reach the module (address, port, network), 1011 - the module connects but does not answer (e.g. another encryption setting), 1012 - module busy with another client, 1013 - connection lost, 1014 - states read in part, 1015 - wrong integration key. Commands: 1 - unknown code, 17 and 18 - cannot arm, 1001 - wrong or missing code, 1002 - no answer, 1003 - too many commands. Configuration: 1000 - implementation, 1102 - partitions. Other values come from the panel"
+    },
+    {
+      "id": "model",
+      "name": "Model",
+      "description": "Maker and model of the panel, for example Satel INTEGRA 128 Plus. Empty until the first connection"
+    },
+    {
+      "id": "firmware",
+      "name": "Firmware version",
+      "description": "Versions and dates of the firmware of the panel and of its communication module"
+    }
+  ],
+  "config": [
+    {
+      "id": "partitions",
+      "name": "Partitions",
+      "description": "Numbers of the partitions this block arms and disarms as a whole, separated by commas, for example 1, 2, 3"
+    }
+  ],
+  "ui": [
+    {
+      "id": "pin_to_disarm",
+      "name": "PIN to disarm",
+      "description": "The app asks for the PIN before it disarms"
+    }
+  ],
+  "state": [
+    {
+      "id": "invoke_rc",
+      "name": "Command result",
+      "description": "What the implementation returned for the last command"
+    },
+    {
+      "id": "unit_result",
+      "name": "Outcome of the command",
+      "description": "What the panel made of the last command"
+    },
+    {
+      "id": "unit_armed",
+      "name": "Armed partitions",
+      "description": "Armed partitions, one bit each"
+    },
+    {
+      "id": "unit_alarm",
+      "name": "Partitions in alarm",
+      "description": "Partitions in alarm, one bit each"
+    },
+    {
+      "id": "unit_fire",
+      "name": "Partitions in fire alarm",
+      "description": "Partitions in fire alarm, one bit each"
+    },
+    {
+      "id": "unit_tamper",
+      "name": "Reported tamper",
+      "description": "Tamper reported by the implementation"
+    },
+    {
+      "id": "unit_trouble",
+      "name": "Reported trouble",
+      "description": "Trouble reported by the implementation"
+    },
+    {
+      "id": "unit_connected",
+      "name": "Panel connected",
+      "description": "Whether the implementation has contact with the panel"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Reported fault",
+      "description": "Fault reported by the implementation"
+    },
+    {
+      "id": "unit_model",
+      "name": "Model read",
+      "description": "Model of the panel read by the implementation"
+    },
+    {
+      "id": "unit_firmware",
+      "name": "Version read",
+      "description": "Firmware versions of the panel and its module read by the implementation"
+    },
+    {
+      "id": "last_arm",
+      "name": "Last: Arm away",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_arm_stay",
+      "name": "Last: Arm stay",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_disarm",
+      "name": "Last: Disarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_clear_alarm",
+      "name": "Last: Clear alarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "from_app",
+      "name": "From the app",
+      "description": "The input being handled was written by the app"
+    }
+  ]
+}

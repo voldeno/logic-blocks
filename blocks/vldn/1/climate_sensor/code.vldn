@@ -1,0 +1,45 @@
+// Climate sensor - abstract block, temperature, humidity and CO2 of one place.
+//
+// Looks the same whatever the sensor is. The readings come either from an
+// implementation (module registers, a Tapo T310 / T315) or by wire to the inputs,
+// for everything there is no implementation for. The implementation goes first.
+//
+// The implementation declares no functions. It reports through this block's state
+// and returns non-zero from the run that changed it:
+//   unit_temperature  °C, -1000 when not known
+//   unit_humidity     %, -1 when not known, or when the sensor does not measure it
+//   unit_co2          ppm, -1 when not known, or when the sensor does not measure it
+//   unit_low_battery
+//   unit_fault        0, or why the sensor cannot be read
+//
+// The outputs use the same values for what is not known. With a fault the readings
+// keep their last values. The faults are listed in the motion_sensor block.
+
+fn publish() {
+    temperature = state::get("unit_temperature")
+    if (temperature <= -1000) {
+        temperature = input::get("temperature")
+    }
+    if (temperature > -1000) {
+        temperature = math::round((temperature + config::get("temp_offset")) * 100) / 100
+    }
+    humidity = state::get("unit_humidity")
+    if (humidity < 0) {
+        humidity = input::get("humidity")
+    }
+    co2 = state::get("unit_co2")
+    if (co2 < 0) {
+        co2 = input::get("co2")
+    }
+    output::set("temperature", temperature)
+    output::set("humidity", humidity)
+    output::set("co2", co2)
+    output::set("low_battery", state::get("unit_low_battery"))
+    output::set("fault", state::get("unit_fault"))
+}
+
+extern fn std::on_driver_update() {
+    publish()
+}
+
+publish()

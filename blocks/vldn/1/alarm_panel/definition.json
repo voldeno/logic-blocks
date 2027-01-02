@@ -1,0 +1,201 @@
+{
+  "name": "Alarm panel",
+  "group": "process",
+  "abstract": true,
+  "widget": true,
+  "inputs": [
+    {
+      "id": "arm",
+      "abbrev": "A",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "arm_stay",
+      "abbrev": "AS",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "disarm",
+      "abbrev": "D",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "clear_alarm",
+      "abbrev": "CA",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "armed",
+      "abbrev": "A",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "partially_armed",
+      "abbrev": "PA",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "alarm",
+      "abbrev": "AL",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fire",
+      "abbrev": "FR",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "tamper",
+      "abbrev": "TMP",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "trouble",
+      "abbrev": "TR",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "connected",
+      "abbrev": "C",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fault",
+      "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "model",
+      "abbrev": "MDL",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "firmware",
+      "abbrev": "FW",
+      "type": "STRING",
+      "default": ""
+    }
+  ],
+  "config": [
+    {
+      "id": "partitions",
+      "type": "STRING",
+      "default": "1",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    }
+  ],
+  "ui": [
+    {
+      "id": "pin_to_disarm",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
+  "state": [
+    {
+      "id": "invoke_rc",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "unit_result",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "unit_armed",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "unit_alarm",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "unit_fire",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "unit_tamper",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_trouble",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_connected",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_fault",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "unit_model",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "unit_firmware",
+      "type": "STRING",
+      "default": ""
+    },
+    {
+      "id": "last_arm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_arm_stay",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_disarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_clear_alarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "from_app",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ]
+}

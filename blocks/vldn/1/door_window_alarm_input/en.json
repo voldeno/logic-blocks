@@ -1,0 +1,33 @@
+{
+  "description": "Reads the contacts of a door or a window wired to an alarm panel, over the connection of the alarm panel block.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Alarm panel",
+      "description": "The alarm panel block this one belongs to"
+    },
+    {
+      "id": "open_input",
+      "name": "Open input",
+      "description": "Number of the panel input with the opening contact"
+    },
+    {
+      "id": "tilt_input",
+      "name": "Tilt input",
+      "description": "Number of the panel input with the tilt contact, 0 when there is none"
+    },
+    {
+      "id": "lock_input",
+      "name": "Lock input",
+      "description": "Number of the panel input with the lock contact, 0 when there is none"
+    },
+    {
+      "id": "lock_active",
+      "name": "Active lock input means",
+      "description": "What the lock is when its input is active"
+    }
+  ],
+  "state": []
+}

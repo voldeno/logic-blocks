@@ -1,0 +1,173 @@
+{
+  "name": "Alarm partition",
+  "group": "process",
+  "widget": true,
+  "inputs": [
+    {
+      "id": "arm",
+      "abbrev": "A",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "arm_stay",
+      "abbrev": "AS",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "arm_night",
+      "abbrev": "AN",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "disarm",
+      "abbrev": "D",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "clear_alarm",
+      "abbrev": "CA",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "armed",
+      "abbrev": "A",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "mode",
+      "abbrev": "M",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "arming",
+      "abbrev": "AR",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "entry_delay",
+      "abbrev": "ED",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "alarm",
+      "abbrev": "AL",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fire",
+      "abbrev": "FR",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "alarm_memory",
+      "abbrev": "AM",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "violated",
+      "abbrev": "V",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fault",
+      "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ],
+  "config": [
+    {
+      "id": "panel",
+      "type": "BLOCK_REF",
+      "target": {
+        "provider": "vldn",
+        "version": 1,
+        "name": "alarm_panel"
+      },
+      "default": "",
+      "validation": {
+        "rules": [
+          {
+            "type": "required"
+          }
+        ]
+      }
+    },
+    {
+      "id": "number",
+      "type": "NUMBER",
+      "default": "1",
+      "validation": {
+        "rules": [
+          {
+            "type": "gte",
+            "value": 1
+          },
+          {
+            "type": "lte",
+            "value": 32
+          }
+        ]
+      }
+    }
+  ],
+  "ui": [
+    {
+      "id": "pin_to_disarm",
+      "type": "BOOLEAN",
+      "default": "true"
+    }
+  ],
+  "state": [
+    {
+      "id": "last_arm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_arm_stay",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_arm_night",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_disarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "last_clear_alarm",
+      "type": "BOOLEAN",
+      "default": "false",
+      "persistent": true
+    },
+    {
+      "id": "from_app",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ]
+}

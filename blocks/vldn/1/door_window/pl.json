@@ -1,0 +1,102 @@
+{
+  "description": "Drzwi, okno lub inny otwór z kontaktronami podłączonymi do centrali alarmowej albo modułów, bezprzewodowymi lub podanymi na wejścia.",
+  "inputs": [
+    {
+      "id": "open_contact",
+      "name": "Kontaktron otwarcia",
+      "description": "Stan wysoki przy otwarciu, dla kontaktronów bez implementacji"
+    },
+    {
+      "id": "tilted_contact",
+      "name": "Kontaktron uchylenia",
+      "description": "Stan wysoki przy uchyleniu, dla kontaktronów bez implementacji"
+    },
+    {
+      "id": "locked_contact",
+      "name": "Kontakt rygla",
+      "description": "Stan wysoki przy zaryglowaniu, dla kontaktów bez implementacji"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "open",
+      "name": "Otwarte",
+      "description": "Stan wysoki przy otwarciu"
+    },
+    {
+      "id": "tilted",
+      "name": "Uchylone",
+      "description": "Stan wysoki przy uchyleniu, bez otwarcia"
+    },
+    {
+      "id": "closed",
+      "name": "Zamknięte",
+      "description": "Stan wysoki, gdy nie jest otwarte ani uchylone, niski, gdy tego nie wiadomo"
+    },
+    {
+      "id": "locked",
+      "name": "Zaryglowane",
+      "description": "Stan wysoki przy zaryglowaniu"
+    },
+    {
+      "id": "secured",
+      "name": "Zabezpieczone",
+      "description": "Stan wysoki, gdy zamknięte i zaryglowane"
+    },
+    {
+      "id": "tamper",
+      "name": "Sabotaż",
+      "description": "Stan wysoki przy sabotażu czujnika"
+    },
+    {
+      "id": "low_battery",
+      "name": "Słaba bateria",
+      "description": "Stan wysoki, gdy bateria czujnika wymaga wymiany"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z czujnikiem, 1005 - hub nie zna urządzenia, 1100 - nie wybrano centrali lub huba, 1101 - brak takiego wejścia w centrali, 1102 - nie podano urządzenia"
+    }
+  ],
+  "config": [],
+  "ui": [
+    {
+      "id": "kind",
+      "name": "Rodzaj",
+      "description": "Co przedstawia blok w aplikacji"
+    }
+  ],
+  "state": [
+    {
+      "id": "unit_open",
+      "name": "Zgłoszone otwarcie",
+      "description": "1 tak, 0 nie, -1 nieznane"
+    },
+    {
+      "id": "unit_tilted",
+      "name": "Zgłoszone uchylenie",
+      "description": "1 tak, 0 nie, -1 nieznane"
+    },
+    {
+      "id": "unit_locked",
+      "name": "Zgłoszone zaryglowanie",
+      "description": "1 tak, 0 nie, -1 nieznane"
+    },
+    {
+      "id": "unit_tamper",
+      "name": "Zgłoszony sabotaż",
+      "description": "Sabotaż zgłoszony przez implementację"
+    },
+    {
+      "id": "unit_low_battery",
+      "name": "Zgłoszona słaba bateria",
+      "description": "Słaba bateria zgłoszona przez implementację"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Zgłoszona usterka",
+      "description": "Usterka zgłoszona przez implementację"
+    }
+  ]
+}

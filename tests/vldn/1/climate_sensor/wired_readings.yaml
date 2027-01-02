@@ -1,0 +1,15 @@
+name: "wired readings"
+
+config:
+  temp_offset: -0.5
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      temperature: 21.5
+      humidity: 45.0
+  - action: "assert_outputs"
+    expected_outputs:
+      temperature: 21.0
+      humidity: 45.0
+      fault: 0

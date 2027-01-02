@@ -153,6 +153,16 @@ extern fn std::on_driver_update() {
     publish(power, brightness, color_mode, color_temp, hue, saturation)
 }
 
+// Something else may have switched the lamp since the last command, so a tap in the
+// app counts also when it asks for the same power again. A wire repeating its value
+// does not.
+extern fn std::on_app_input(channel) {
+    unit_power = state::get("unit_power")
+    if (channel == "power" and unit_power >= 0 and (unit_power != 0) != state::get("sent_power")) {
+        state::set("sent", false)
+    }
+}
+
 power = input::get("power")
 brightness = clamp_int(input::get("brightness"), 1, 100)
 color_mode = input::get("color_mode")

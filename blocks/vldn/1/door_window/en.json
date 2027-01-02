@@ -1,0 +1,102 @@
+{
+  "description": "A door, a window or another opening with contacts wired to an alarm panel or modules, wireless, or connected to the inputs.",
+  "inputs": [
+    {
+      "id": "open_contact",
+      "name": "Open contact",
+      "description": "High when open, for contacts without an implementation"
+    },
+    {
+      "id": "tilted_contact",
+      "name": "Tilted contact",
+      "description": "High when tilted, for contacts without an implementation"
+    },
+    {
+      "id": "locked_contact",
+      "name": "Lock contact",
+      "description": "High when locked, for contacts without an implementation"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "open",
+      "name": "Open",
+      "description": "High when open"
+    },
+    {
+      "id": "tilted",
+      "name": "Tilted",
+      "description": "High when tilted and not open"
+    },
+    {
+      "id": "closed",
+      "name": "Closed",
+      "description": "High when neither open nor tilted, low when that is not known"
+    },
+    {
+      "id": "locked",
+      "name": "Locked",
+      "description": "High when the lock is locked"
+    },
+    {
+      "id": "secured",
+      "name": "Secured",
+      "description": "High when closed and locked"
+    },
+    {
+      "id": "tamper",
+      "name": "Tamper",
+      "description": "High when the detector is tampered with"
+    },
+    {
+      "id": "low_battery",
+      "name": "Low battery",
+      "description": "High when the battery of the sensor needs replacing"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 when all is well, -1 when the sensor cannot be reached, 1005 - device unknown to the hub, 1100 - no panel or hub picked, 1101 - no such input in the panel, 1102 - no device configured"
+    }
+  ],
+  "config": [],
+  "ui": [
+    {
+      "id": "kind",
+      "name": "Kind",
+      "description": "What the block stands for in the app"
+    }
+  ],
+  "state": [
+    {
+      "id": "unit_open",
+      "name": "Reported opening",
+      "description": "1 yes, 0 no, -1 not known"
+    },
+    {
+      "id": "unit_tilted",
+      "name": "Reported tilt",
+      "description": "1 yes, 0 no, -1 not known"
+    },
+    {
+      "id": "unit_locked",
+      "name": "Reported lock",
+      "description": "1 yes, 0 no, -1 not known"
+    },
+    {
+      "id": "unit_tamper",
+      "name": "Reported tamper",
+      "description": "Tamper reported by the implementation"
+    },
+    {
+      "id": "unit_low_battery",
+      "name": "Reported low battery",
+      "description": "Low battery reported by the implementation"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Reported fault",
+      "description": "Fault reported by the implementation"
+    }
+  ]
+}

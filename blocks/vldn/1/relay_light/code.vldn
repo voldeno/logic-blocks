@@ -1,8 +1,8 @@
 // Light : Relay - implementation of the light block.
 //
 // Switches a lamp wired to a relay of a Voldeno module. The relay only knows
-// on and off, so brightness and color are ignored, and there is no feedback:
-// the light block publishes the state it commanded.
+// on and off, so brightness and color are ignored. The module reports every change
+// of the relay, so the light block follows it also when something else switched it.
 
 extern fn light_apply(power, brightness, color_mode, color_temp, hue, saturation) {
     if (power) {
@@ -11,4 +11,17 @@ extern fn light_apply(power, brightness, color_mode, color_temp, hue, saturation
         register::set(0)
     }
     return 0
+}
+
+// slot is always "default", the relay this block switches.
+extern fn register::on_change(slot, value) {
+    power = 0
+    if (value != 0) {
+        power = 1
+    }
+    if (state::get("unit_power") == power) {
+        return 0
+    }
+    state::set("unit_power", power)
+    return 1
 }

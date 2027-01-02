@@ -1,0 +1,204 @@
+{
+  "description": "Łączy się z centralą Satel Integra przez moduł ETHM-1 lub ETHM-1 Plus, korzystając z protokołu integracji w sieci lokalnej. Integracja musi być włączona w module.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "host",
+      "name": "Adres",
+      "description": "Adres modułu w sieci lokalnej, na przykład 192.168.1.60, bez portu"
+    },
+    {
+      "id": "port",
+      "name": "Port",
+      "description": "Port integracji ustawiony w module"
+    },
+    {
+      "id": "user_code",
+      "name": "Kod użytkownika",
+      "description": "Kod użytkownika centrali, w imieniu którego wydawane są polecenia. Warto utworzyć osobnego użytkownika dla integracji, z dostępem tylko do tego, czym ma sterować. Pusty kod pozwala tylko na odczyt."
+    },
+    {
+      "id": "code_prefix",
+      "name": "Prefiks kodu",
+      "description": "Prefiks kodu użytkownika, jeżeli jest używany w centrali"
+    },
+    {
+      "id": "integration_key",
+      "name": "Klucz integracji",
+      "description": "Klucz szyfrowania integracji ustawiony w module, do 12 znaków. Pusty, gdy szyfrowanie integracji jest w module wyłączone."
+    },
+    {
+      "id": "force_arm",
+      "name": "Wymuszaj uzbrojenie",
+      "description": "Uzbraja także wtedy, gdy część wejść jest naruszona lub trwa awaria"
+    },
+    {
+      "id": "keepalive",
+      "name": "Interwał podtrzymania",
+      "description": "Jak często sprawdzane jest połączenie i odnawiana subskrypcja, w sekundach"
+    }
+  ],
+  "state": [
+    {
+      "id": "drv_phase",
+      "name": "Faza połączenia",
+      "description": "0 rozłączony, 1 i 2 powitanie, 3 praca"
+    },
+    {
+      "id": "drv_wait",
+      "name": "Oczekiwana odpowiedź",
+      "description": "Polecenie czekające na odpowiedź, -1 gdy brak"
+    },
+    {
+      "id": "drv_started",
+      "name": "Czas wysłania",
+      "description": "Czas pracy w milisekundach w chwili wysłania ostatniego polecenia"
+    },
+    {
+      "id": "drv_reads",
+      "name": "Zaległe odczyty",
+      "description": "Polecenia odczytu do wysłania, po jednym bicie"
+    },
+    {
+      "id": "drv_seen",
+      "name": "Poznane stany",
+      "description": "Stany odczytane od nawiązania połączenia, po jednym bicie"
+    },
+    {
+      "id": "drv_missed",
+      "name": "Brakujące odpowiedzi",
+      "description": "Liczba kolejnych poleceń bez odpowiedzi"
+    },
+    {
+      "id": "drv_kept",
+      "name": "Ostatnie podtrzymanie",
+      "description": "Czas pracy w milisekundach w chwili ostatniego podtrzymania"
+    },
+    {
+      "id": "drv_closed_at",
+      "name": "Czas rozłączenia",
+      "description": "Czas pracy w milisekundach w chwili zamknięcia połączenia"
+    },
+    {
+      "id": "drv_cmd",
+      "name": "Ostatnie polecenie sterujące",
+      "description": "Ostatnio wysłane polecenie sterujące, -1 gdy brak"
+    },
+    {
+      "id": "drv_target",
+      "name": "Cel polecenia",
+      "description": "Adresat ostatniego polecenia sterującego"
+    },
+    {
+      "id": "drv_exit_long",
+      "name": "Czas na wyjście powyżej 10 s",
+      "description": "Strefy, w których zostało ponad 10 s na wyjście"
+    },
+    {
+      "id": "drv_exit_short",
+      "name": "Czas na wyjście poniżej 10 s",
+      "description": "Strefy, w których zostało mniej niż 10 s na wyjście"
+    },
+    {
+      "id": "drv_reached",
+      "name": "Moduł osiągalny",
+      "description": "Udało się połączyć z modułem"
+    },
+    {
+      "id": "drv_unit",
+      "name": "Bufor zaszyfrowany",
+      "description": "Odebrane bajty, które czekają na resztę zaszyfrowanej jednostki"
+    },
+    {
+      "id": "drv_garbled",
+      "name": "Nieczytelne dane",
+      "description": "Odebranych danych nie udało się odszyfrować"
+    },
+    {
+      "id": "drv_counter",
+      "name": "Licznik jednostek",
+      "description": "Liczba zaszyfrowanych jednostek wysłanych w tym połączeniu"
+    },
+    {
+      "id": "drv_id",
+      "name": "Identyfikator",
+      "description": "Identyfikator tego połączenia"
+    },
+    {
+      "id": "drv_peer",
+      "name": "Identyfikator modułu",
+      "description": "Ostatni identyfikator podany przez moduł"
+    },
+    {
+      "id": "drv_escape",
+      "name": "Bajt specjalny",
+      "description": "Ostatni odebrany bajt był bajtem specjalnym"
+    },
+    {
+      "id": "drv_in_frame",
+      "name": "Wewnątrz ramki",
+      "description": "Trwa odbiór ramki"
+    },
+    {
+      "id": "drv_subscribe",
+      "name": "Subskrypcja do wysłania",
+      "description": "Subskrypcja zmian czeka na wysłanie"
+    },
+    {
+      "id": "drv_poll",
+      "name": "Odpytanie do wysłania",
+      "description": "Zapytanie o listę zmian czeka na wysłanie"
+    },
+    {
+      "id": "drv_push",
+      "name": "Zmiany wysyłane",
+      "description": "Moduł sam wysyła zmiany"
+    },
+    {
+      "id": "drv_wide",
+      "name": "256 wejść",
+      "description": "Centrala ma 256 wejść i wyjść"
+    },
+    {
+      "id": "drv_rx",
+      "name": "Bufor odbiorczy",
+      "description": "Bajty odbieranej ramki"
+    },
+    {
+      "id": "drv_queue",
+      "name": "Kolejka poleceń",
+      "description": "Polecenia sterujące czekające na wysłanie"
+    },
+    {
+      "id": "drv_last_activation_ts",
+      "name": "Ostatnia aktywacja",
+      "description": "Znacznik czasu ostatniej aktywacji w sekundach od epoki"
+    },
+    {
+      "id": "drv_next_activation_ts",
+      "name": "Następna aktywacja",
+      "description": "Znacznik czasu następnej aktywacji w sekundach od epoki"
+    },
+    {
+      "id": "drv_module",
+      "name": "Wersja modułu",
+      "description": "Wersja oprogramowania modułu, do czasu odczytania wersji centrali"
+    },
+    {
+      "id": "drv_names",
+      "name": "Kolejka pytań o strefę",
+      "description": "Wejścia, których strefa nie została jeszcze odczytana"
+    },
+    {
+      "id": "drv_name",
+      "name": "Odczytywana strefa",
+      "description": "Wejście, którego dotyczy pytanie czekające na odpowiedź"
+    },
+    {
+      "id": "drv_names_off",
+      "name": "Brak stref",
+      "description": "Moduł nie odpowiada na pytania o strefy"
+    }
+  ]
+}

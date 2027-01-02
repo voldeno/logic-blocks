@@ -1,0 +1,20 @@
+// Motion sensor : Module register - implementation of the motion_sensor block.
+//
+// Reads a detector wired to a binary input of a Voldeno module.
+
+// 1 when the reading differs from the one the block already has.
+fn set_unit(id, value) {
+    if (state::get(id) == value) {
+        return 0
+    }
+    state::set(id, value)
+    return 1
+}
+
+extern fn register::on_change(slot, value) {
+    active = value == 1
+    if (config::get("inverted")) {
+        active = !active
+    }
+    return set_unit("unit_motion", math::int(active))
+}

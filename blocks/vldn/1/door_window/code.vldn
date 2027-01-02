@@ -1,0 +1,41 @@
+// Door, window - abstract block, one opening of the building.
+//
+// Looks the same whatever its contacts are wired to. They come either from an
+// implementation (alarm panel inputs, module registers, a Tapo T110) or by wire to
+// the inputs, for everything there is no implementation for. The two can be mixed,
+// e.g. the opening from the implementation and the lock by wire: a contact counts
+// when either of them says so.
+//
+// The implementation declares no functions. It reports through this block's state
+// and returns non-zero from the run that changed it:
+//   unit_open  unit_tilted  unit_locked    1 yes, 0 no, -1 not known
+//   unit_tamper       a contact is tampered with
+//   unit_low_battery
+//   unit_fault        0, or why the contacts cannot be read
+//
+// With a fault, open and tilted keep their last values while closed and secured go
+// low: nobody can vouch for a window that is not heard from.
+//
+// The faults are listed in the motion_sensor block.
+
+fn publish() {
+    open = input::get("open_contact") or state::get("unit_open") == 1
+    tilted = input::get("tilted_contact") or state::get("unit_tilted") == 1
+    locked = input::get("locked_contact") or state::get("unit_locked") == 1
+    fault = state::get("unit_fault")
+    closed = !open and !tilted and fault == 0
+    output::set("open", open)
+    output::set("tilted", tilted and !open)
+    output::set("closed", closed)
+    output::set("locked", locked)
+    output::set("secured", closed and locked)
+    output::set("tamper", state::get("unit_tamper"))
+    output::set("low_battery", state::get("unit_low_battery"))
+    output::set("fault", fault)
+}
+
+extern fn std::on_driver_update() {
+    publish()
+}
+
+publish()

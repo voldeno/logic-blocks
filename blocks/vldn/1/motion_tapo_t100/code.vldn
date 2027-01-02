@@ -1,0 +1,56 @@
+// Motion sensor : Tapo T100 - implementation of the motion_sensor block.
+//
+// Reads the detector from the tapo_hub block it is paired with. The hub is polled,
+// so motion shows with a delay of up to its refresh interval, and a movement
+// shorter than that can go unnoticed.
+
+// 1 when the reading differs from the one the block already has.
+fn set_unit(id, value) {
+    if (state::get(id) == value) {
+        return 0
+    }
+    state::set(id, value)
+    return 1
+}
+
+// 0 when the device can be read, otherwise the fault. The online readings are fetched
+// on every run: gateway::read is what subscribes to them.
+fn status() {
+    device = str::trim(config::get("device"))
+    hub_online = gateway::read("online", 0, false)
+    online = gateway::read("online", device, "")
+    if (config::get("hub") == "") {
+        return 1100
+    }
+    if (device == "") {
+        return 1102
+    }
+    if (!hub_online) {
+        return -1
+    }
+    if (online == "") {
+        return 1005
+    }
+    if (!online) {
+        return -1
+    }
+    return 0
+}
+
+extern fn gateway::on_update() {
+    device = str::trim(config::get("device"))
+    motion = gateway::read("motion", device, "")
+    low_battery = gateway::read("low_battery", device, false)
+    fault = status()
+    // A device of another kind has no such reading.
+    if (fault == 0 and motion == "") {
+        fault = 1005
+    }
+    moving = 0
+    if (fault == 0) {
+        moving = math::int(motion)
+    }
+    changed = set_unit("unit_motion", moving)
+    changed = changed + set_unit("unit_low_battery", low_battery)
+    return changed + set_unit("unit_fault", fault)
+}

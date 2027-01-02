@@ -1,0 +1,123 @@
+{
+  "name": "Door, window",
+  "group": "process",
+  "abstract": true,
+  "widget": true,
+  "inputs": [
+    {
+      "id": "open_contact",
+      "abbrev": "OC",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "tilted_contact",
+      "abbrev": "TC",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "locked_contact",
+      "abbrev": "LC",
+      "type": "BOOLEAN",
+      "default": "false"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "open",
+      "abbrev": "O",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "tilted",
+      "abbrev": "T",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "closed",
+      "abbrev": "C",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "locked",
+      "abbrev": "L",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "secured",
+      "abbrev": "S",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "tamper",
+      "abbrev": "TMP",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "low_battery",
+      "abbrev": "LB",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fault",
+      "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ],
+  "config": [],
+  "ui": [
+    {
+      "id": "kind",
+      "type": "ENUM",
+      "values": [
+        "Window",
+        "Door",
+        "Balcony door",
+        "Roof window",
+        "Gate"
+      ],
+      "default": "0"
+    }
+  ],
+  "state": [
+    {
+      "id": "unit_open",
+      "type": "NUMBER",
+      "default": "-1"
+    },
+    {
+      "id": "unit_tilted",
+      "type": "NUMBER",
+      "default": "-1"
+    },
+    {
+      "id": "unit_locked",
+      "type": "NUMBER",
+      "default": "-1"
+    },
+    {
+      "id": "unit_tamper",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_low_battery",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_fault",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ]
+}

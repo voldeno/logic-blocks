@@ -1,0 +1,20 @@
+{
+  "description": "Reads a motion detector wired to a binary input of a module.",
+  "inputs": [],
+  "outputs": [],
+  "registers": [
+    {
+      "id": "motion",
+      "name": "Motion",
+      "description": "Module input the detector is wired to"
+    }
+  ],
+  "config": [
+    {
+      "id": "inverted",
+      "name": "Inverted",
+      "description": "Set for a detector that opens its contact on motion"
+    }
+  ],
+  "state": []
+}

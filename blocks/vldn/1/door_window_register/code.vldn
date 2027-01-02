@@ -1,0 +1,33 @@
+// Door, window : Module registers - implementation of the door_window block.
+//
+// Reads contacts wired to binary inputs of Voldeno modules.
+
+// 1 when the reading differs from the one the block already has.
+fn set_unit(id, value) {
+    if (state::get(id) == value) {
+        return 0
+    }
+    state::set(id, value)
+    return 1
+}
+
+fn level(value, inverted) {
+    active = value == 1
+    if (inverted) {
+        active = !active
+    }
+    return math::int(active)
+}
+
+extern fn register::on_change(slot, value) {
+    if (slot == "open") {
+        return set_unit("unit_open", level(value, config::get("invert_contacts")))
+    }
+    if (slot == "tilted") {
+        return set_unit("unit_tilted", level(value, config::get("invert_contacts")))
+    }
+    if (slot == "locked") {
+        return set_unit("unit_locked", level(value, config::get("invert_lock")))
+    }
+    return 0
+}

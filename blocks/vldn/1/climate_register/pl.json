@@ -1,0 +1,55 @@
+{
+  "description": "Odczytuje czujniki temperatury, wilgotności i CO2 podłączone do modułów, 1-wire lub analogowe.",
+  "inputs": [],
+  "outputs": [],
+  "registers": [
+    {
+      "id": "temperature",
+      "name": "Temperatura",
+      "description": "Rejestr modułu z temperaturą"
+    },
+    {
+      "id": "humidity",
+      "name": "Wilgotność",
+      "description": "Rejestr modułu z wilgotnością, jeżeli jest mierzona"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "Rejestr modułu ze stężeniem CO2, jeżeli jest mierzone"
+    }
+  ],
+  "config": [
+    {
+      "id": "temp_scale",
+      "name": "Skala temperatury",
+      "description": "Mnożnik wartości rejestru"
+    },
+    {
+      "id": "temp_offset",
+      "name": "Przesunięcie temperatury",
+      "description": "Wartość dodawana po przeskalowaniu"
+    },
+    {
+      "id": "hum_scale",
+      "name": "Skala wilgotności",
+      "description": "Mnożnik wartości rejestru"
+    },
+    {
+      "id": "hum_offset",
+      "name": "Przesunięcie wilgotności",
+      "description": "Wartość dodawana po przeskalowaniu"
+    },
+    {
+      "id": "co2_scale",
+      "name": "Skala CO2",
+      "description": "Mnożnik wartości rejestru, np. 200 dla czujnika 0-10 V o zakresie 0-2000 ppm"
+    },
+    {
+      "id": "co2_offset",
+      "name": "Przesunięcie CO2",
+      "description": "Wartość dodawana po przeskalowaniu"
+    }
+  ],
+  "state": []
+}

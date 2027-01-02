@@ -1,0 +1,53 @@
+{
+  "description": "Pokazuje jedno wyjście centrali alarmowej i steruje nim, jeżeli centrala na to pozwala.",
+  "inputs": [
+    {
+      "id": "state",
+      "name": "Stan",
+      "description": "Przełącza wyjście przy zmianie. Działa tylko dla wyjść, którymi użytkownik może sterować."
+    }
+  ],
+  "outputs": [
+    {
+      "id": "state",
+      "name": "Stan",
+      "description": "Stan wyjścia zgłoszony przez centralę"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą (przyczynę podaje usterka bloku centrali), 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1002 - brak odpowiedzi na polecenie, 1100 - nie wybrano centrali, 1101 - brak takiego numeru w centrali; pełna lista jest w opisie bloku centrali"
+    }
+  ],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Centrala alarmowa",
+      "description": "Blok centrali alarmowej, do którego należy ten blok"
+    },
+    {
+      "id": "number",
+      "name": "Numer",
+      "description": "Numer wyjścia w centrali"
+    }
+  ],
+  "ui": [
+    {
+      "id": "switchable",
+      "name": "Sterowanie z aplikacji",
+      "description": "Aplikacja pokazuje przełącznik. Włącz tylko dla wyjścia, którym centrala pozwala sterować."
+    }
+  ],
+  "state": [
+    {
+      "id": "wanted",
+      "name": "Ostatnie żądanie",
+      "description": "Ostatnio zażądany stan, -1 gdy brak"
+    },
+    {
+      "id": "from_app",
+      "name": "Z aplikacji",
+      "description": "Obsługiwane wejście zostało zapisane przez aplikację"
+    }
+  ]
+}

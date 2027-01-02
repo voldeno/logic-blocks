@@ -48,7 +48,8 @@ version `1`, name `relay`. Renaming a folder renames the block, so don't.
 ```
 
 - Terminal types are `NUMBER`, `BOOLEAN` or `STRING`. Config adds `ENUM`,
-  `SCHEDULE` and `OPERATION_MODE`, state adds `ARRAY`.
+  `SCHEDULE`, `OPERATION_MODE` and `BLOCK_REF` (see
+  [Gateways](#gateways-and-the-blocks-bound-to-them)), state adds `ARRAY`.
 - `default` is **always a string**, even for numbers and booleans.
 - `abbrev` is the label drawn on the terminal, max 4 characters. Ids are max 32
   characters with no whitespace, unique within their list.
@@ -190,6 +191,30 @@ to a module register, picked in the editor like for an output block. Calling
 function returns successfully; a function that does not call it writes nothing.
 `blocks/vldn/1/relay_light` switches a lamp on a module relay this way.
 
+When the implementation declares `extern fn register::on_change(slot, value)`, it
+is also called whenever the module reports a value of that register, with
+`"default"` as the slot, whoever changed it. The implementation's own writes come
+back this way too, so it should return `0` when nothing is new.
+
+### Implementations that read registers
+
+An implementation reads module registers through named slots, whatever its
+`ioType`. Each is picked in the editor, from the registers its filters allow:
+
+```json
+"registers": [
+  { "id": "temperature", "required": true,  "ioRegisterFilters": [ ... ] },
+  { "id": "humidity",    "required": false, "ioRegisterFilters": [ ... ] }
+]
+```
+
+A value arriving from the module calls `extern fn register::on_change(slot,
+value)`, whose return value means the same as a completion's (see below). The
+value is what the module sent: 0 or 1 for binary inputs, the reading times 1000
+for the others. The locale files name the slots in a `registers` list.
+The id `default` is reserved for the register an implementation writes.
+`blocks/vldn/1/climate_register` is an example.
+
 ### Devices that answer later
 
 `http::call`, `klap::call` and the `tcp::*` functions only send; the answer
@@ -219,6 +244,76 @@ contract every air conditioner implementation has to satisfy, and
 `blocks/vldn/1/daikin_brp069` satisfies it over the local network. The same goes
 for `blocks/vldn/1/light` and `blocks/vldn/1/tapo_light`, which drives TP-Link
 Tapo bulbs over KLAP.
+
+### Input from the app
+
+An input run does not tell whether a wire or the app wrote the value. A block that
+has to know declares `extern fn std::on_app_input(channel)`. The runtime calls it
+right before every value the app writes to an input of a process block, and the
+block's normal run follows. The hook is there to set the state: outputs it sets are
+not passed on. Older firmware never calls it, so the block has to work without it too.
+
+A wire can repeat a value that did not change. A block that sends commands has to
+compare the input with what it last saw, as `blocks/vldn/1/alarm_partition` does.
+
+### Connections that stay open
+
+A block or a driver can keep a `tcp::*` connection and use `callback::set` at the
+same time. The timer and the connection are independent: data is delivered while a
+timer is pending, and `callback::clear` stops the timer only. The same goes for the
+answers of `http::call`, `klap::call` and `tcp::oneshot`. Runs of one block never
+overlap, so neither has to guard its state against the other.
+
+`tcp::send(data, "")`, with an empty callback name, asks for no report of the sending.
+
+## Gateways and the blocks bound to them
+
+One device can stand behind many blocks: an alarm panel has hundreds of inputs, a
+sensor hub dozens of sensors, and both allow a single connection. Such a device
+gets one **gateway** block, which owns the connection. The others are bound to it
+by a config of type `BLOCK_REF`, picked from a list in the editor:
+
+```json
+{
+  "id": "panel", "type": "BLOCK_REF", "default": "",
+  "target": { "provider": "vldn", "version": 1, "name": "alarm_panel" }
+}
+```
+
+`target` says which block may be picked. A block or an implementation can be
+bound to one gateway: the first `BLOCK_REF` in its config counts.
+
+Upwards, the gateway publishes **readings** and the bound blocks read them:
+
+- `gateway::publish(kind, key, value)` publishes one reading. The key is a
+  number or a text, for example `gateway::publish("temperature", device_id, 21.5)`.
+- `gateway::publish_bits(kind, bytes)` publishes a whole bitmap at once. The
+  readings are numbered from 1, starting with the lowest bit of the first byte.
+- `gateway::read(kind, key, fallback)` returns a reading in a bound block. The
+  fallback is returned when there is no such reading, or no gateway is picked.
+
+`gateway::read` also subscribes to the reading. When it changes, `extern fn
+gateway::on_update()` runs on the reader, and it also runs once after every
+deployment. So fetch every reading on every run, before the first `return`. In an
+implementation the return value of the hook means the same as a completion's. The
+hook is optional: a reader without it is not told about changes.
+
+Both the gateway block and its implementation can publish; the readings belong to
+the block either way.
+
+Downwards, `gateway::invoke("fn_name", args...)` calls an `extern fn` of the
+gateway block. The call is queued, so it returns only whether it was accepted -
+`false` when no gateway is picked. The outcome has to come back as a reading.
+
+A bound block never learns which implementation the gateway has. That is what
+makes a new alarm panel a matter of one new implementation of `alarm_panel`.
+
+| Gateway | Bound blocks |
+| --- | --- |
+| `alarm_panel` | `alarm_partition`, `alarm_input`, `alarm_output`, `motion_alarm_input`, `door_window_alarm_input` |
+| `tapo_hub` | `motion_tapo_t100`, `door_window_tapo_t110`, `climate_tapo_t31x` |
+
+The header comments of the two gateways list the readings and functions they offer.
 
 ## Checks
 
@@ -253,4 +348,5 @@ steps:
 
 Abstract blocks and implementations can only be compile checked: the runner
 cannot attach an implementation to a block, nor answer its requests, so any
-scenario that reaches `std::invoke` fails.
+scenario that reaches `std::invoke` fails. The sensor blocks work without an
+implementation too, so their wired inputs can be tested.

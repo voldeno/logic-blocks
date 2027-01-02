@@ -1,0 +1,33 @@
+{
+  "description": "Odczytuje kontaktrony drzwi lub okna podłączone do centrali alarmowej, korzystając z połączenia bloku centrali.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Centrala alarmowa",
+      "description": "Blok centrali alarmowej, do którego należy ten blok"
+    },
+    {
+      "id": "open_input",
+      "name": "Wejście otwarcia",
+      "description": "Numer wejścia centrali z kontaktronem otwarcia"
+    },
+    {
+      "id": "tilt_input",
+      "name": "Wejście uchylenia",
+      "description": "Numer wejścia centrali z kontaktronem uchylenia, 0 gdy go nie ma"
+    },
+    {
+      "id": "lock_input",
+      "name": "Wejście rygla",
+      "description": "Numer wejścia centrali z kontaktem rygla, 0 gdy go nie ma"
+    },
+    {
+      "id": "lock_active",
+      "name": "Naruszone wejście rygla oznacza",
+      "description": "Stan rygla, gdy jego wejście jest naruszone"
+    }
+  ],
+  "state": []
+}

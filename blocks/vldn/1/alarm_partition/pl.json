@@ -1,0 +1,128 @@
+{
+  "description": "Uzbraja, rozbraja i pokazuje jedną strefę centrali alarmowej.",
+  "inputs": [
+    {
+      "id": "arm",
+      "name": "Uzbrój, tryb pełny",
+      "description": "Tryb pełny: uzbraja wszystkie czujki, na zbocze narastające"
+    },
+    {
+      "id": "arm_stay",
+      "name": "Uzbrój, tryb domowy",
+      "description": "Tryb domowy: uzbraja bez czujek wewnętrznych, na zbocze narastające"
+    },
+    {
+      "id": "arm_night",
+      "name": "Uzbrój, tryb nocny",
+      "description": "Tryb nocny: jak domowy, bez czasu na wejście, na zbocze narastające"
+    },
+    {
+      "id": "disarm",
+      "name": "Rozbrój",
+      "description": "Rozbraja na zbocze narastające"
+    },
+    {
+      "id": "clear_alarm",
+      "name": "Kasuj alarm",
+      "description": "Kasuje alarm na zbocze narastające"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "armed",
+      "name": "Uzbrojona",
+      "description": "Stan wysoki, gdy strefa jest uzbrojona w dowolnym trybie"
+    },
+    {
+      "id": "mode",
+      "name": "Tryb",
+      "description": "0 - rozbrojona, 1 - tryb pełny, 2 - tryb domowy, 3 - tryb nocny"
+    },
+    {
+      "id": "arming",
+      "name": "Czas na wyjście",
+      "description": "Stan wysoki podczas odliczania czasu na wyjście"
+    },
+    {
+      "id": "entry_delay",
+      "name": "Czas na wejście",
+      "description": "Stan wysoki podczas odliczania czasu na wejście"
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "description": "Stan wysoki podczas alarmu"
+    },
+    {
+      "id": "fire",
+      "name": "Alarm pożarowy",
+      "description": "Stan wysoki podczas alarmu pożarowego"
+    },
+    {
+      "id": "alarm_memory",
+      "name": "Pamięć alarmu",
+      "description": "Stan wysoki, gdy był alarm, który nie został skasowany"
+    },
+    {
+      "id": "violated",
+      "name": "Naruszona",
+      "description": "Stan wysoki, gdy naruszone jest dowolne wejście strefy"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z centralą (przyczynę podaje usterka bloku centrali), 1 - nieznany kod użytkownika, 17 i 18 - nie można uzbroić, 1002 - brak odpowiedzi na polecenie, 1100 - nie wybrano centrali; pełna lista jest w opisie bloku centrali"
+    }
+  ],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Centrala alarmowa",
+      "description": "Blok centrali alarmowej, do którego należy ten blok"
+    },
+    {
+      "id": "number",
+      "name": "Numer",
+      "description": "Numer strefy w centrali"
+    }
+  ],
+  "ui": [
+    {
+      "id": "pin_to_disarm",
+      "name": "PIN do rozbrojenia",
+      "description": "Aplikacja prosi o PIN przed rozbrojeniem"
+    }
+  ],
+  "state": [
+    {
+      "id": "last_arm",
+      "name": "Ostatnio: Uzbrój, tryb pełny",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_arm_stay",
+      "name": "Ostatnio: Uzbrój, tryb domowy",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_arm_night",
+      "name": "Ostatnio: Uzbrój, tryb nocny",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_disarm",
+      "name": "Ostatnio: Rozbrój",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "last_clear_alarm",
+      "name": "Ostatnio: Kasuj alarm",
+      "description": "Ostatnia wartość wejścia, odróżnia nowy impuls od powtórzonego"
+    },
+    {
+      "id": "from_app",
+      "name": "Z aplikacji",
+      "description": "Obsługiwane wejście zostało zapisane przez aplikację"
+    }
+  ]
+}

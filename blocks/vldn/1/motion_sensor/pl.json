@@ -1,0 +1,78 @@
+{
+  "description": "Czujnik ruchu lub obecności podłączony do centrali alarmowej albo modułu, bezprzewodowy lub podany na wejście źródłowe. Podtrzymuje obecność przez zadany czas od ostatniego ruchu.",
+  "inputs": [
+    {
+      "id": "source",
+      "name": "Źródło",
+      "description": "Ruch z dowolnego innego bloku, dla czujników bez implementacji"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "motion",
+      "name": "Ruch",
+      "description": "Stan wysoki, gdy czujnik widzi ruch"
+    },
+    {
+      "id": "presence",
+      "name": "Obecność",
+      "description": "Stan wysoki od pierwszego ruchu do upływu czasu podtrzymania po ostatnim"
+    },
+    {
+      "id": "tamper",
+      "name": "Sabotaż",
+      "description": "Stan wysoki przy sabotażu czujnika"
+    },
+    {
+      "id": "low_battery",
+      "name": "Słaba bateria",
+      "description": "Stan wysoki, gdy bateria czujnika wymaga wymiany"
+    },
+    {
+      "id": "fault",
+      "name": "Usterka",
+      "description": "0, gdy wszystko działa, -1 przy braku łączności z czujnikiem, 1005 - hub nie zna urządzenia, 1100 - nie wybrano centrali lub huba, 1101 - brak takiego wejścia w centrali, 1102 - nie podano urządzenia"
+    }
+  ],
+  "config": [
+    {
+      "id": "hold_time",
+      "name": "Czas podtrzymania",
+      "description": "Jak długo obecność pozostaje w stanie wysokim po ostatnim ruchu, w sekundach"
+    }
+  ],
+  "ui": [
+    {
+      "id": "kind",
+      "name": "Rodzaj",
+      "description": "Co wykrywa czujnik"
+    }
+  ],
+  "state": [
+    {
+      "id": "last_motion",
+      "name": "Poprzedni ruch",
+      "description": "Stan ruchu z poprzedniego uruchomienia"
+    },
+    {
+      "id": "unit_motion",
+      "name": "Zgłoszony ruch",
+      "description": "1 ruch, 0 brak ruchu, -1 jeszcze nieznany"
+    },
+    {
+      "id": "unit_tamper",
+      "name": "Zgłoszony sabotaż",
+      "description": "Sabotaż zgłoszony przez implementację"
+    },
+    {
+      "id": "unit_low_battery",
+      "name": "Zgłoszona słaba bateria",
+      "description": "Słaba bateria zgłoszona przez implementację"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Zgłoszona usterka",
+      "description": "Usterka zgłoszona przez implementację"
+    }
+  ]
+}

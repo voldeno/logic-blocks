@@ -1,0 +1,18 @@
+{
+  "description": "Odczytuje czujnik temperatury i wilgotności Tapo T310 lub T315 przez blok huba Tapo.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "hub",
+      "name": "Hub Tapo",
+      "description": "Blok huba Tapo, z którym sparowane jest urządzenie"
+    },
+    {
+      "id": "device",
+      "name": "Urządzenie",
+      "description": "Nazwa urządzenia z aplikacji Tapo albo jego identyfikator (device ID)"
+    }
+  ],
+  "state": []
+}

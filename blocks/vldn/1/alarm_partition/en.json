@@ -1,0 +1,128 @@
+{
+  "description": "Arms, disarms and shows one partition of an alarm panel.",
+  "inputs": [
+    {
+      "id": "arm",
+      "name": "Arm away",
+      "description": "Away mode: arms all detectors, on a rising edge"
+    },
+    {
+      "id": "arm_stay",
+      "name": "Arm stay",
+      "description": "Stay mode: arms without the interior detectors, on a rising edge"
+    },
+    {
+      "id": "arm_night",
+      "name": "Arm night",
+      "description": "Night mode: as stay, without the entry delay, on a rising edge"
+    },
+    {
+      "id": "disarm",
+      "name": "Disarm",
+      "description": "Disarms on a rising edge"
+    },
+    {
+      "id": "clear_alarm",
+      "name": "Clear alarm",
+      "description": "Silences and clears the alarm on a rising edge"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "armed",
+      "name": "Armed",
+      "description": "High when the partition is armed in any mode"
+    },
+    {
+      "id": "mode",
+      "name": "Mode",
+      "description": "0 - disarmed, 1 - away, 2 - stay, 3 - night"
+    },
+    {
+      "id": "arming",
+      "name": "Exit delay",
+      "description": "High while the exit delay runs"
+    },
+    {
+      "id": "entry_delay",
+      "name": "Entry delay",
+      "description": "High while the entry delay runs"
+    },
+    {
+      "id": "alarm",
+      "name": "Alarm",
+      "description": "High during an alarm"
+    },
+    {
+      "id": "fire",
+      "name": "Fire alarm",
+      "description": "High during a fire alarm"
+    },
+    {
+      "id": "alarm_memory",
+      "name": "Alarm memory",
+      "description": "High when there was an alarm that has not been cleared"
+    },
+    {
+      "id": "violated",
+      "name": "Violated",
+      "description": "High when any input of the partition is active"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 when all is well, -1 when the panel cannot be reached (the fault of the panel block says why), 1 - unknown user code, 17 and 18 - cannot arm, 1002 - no answer to the command, 1100 - no panel picked; the full list is in the documentation of the alarm panel block"
+    }
+  ],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Alarm panel",
+      "description": "The alarm panel block this one belongs to"
+    },
+    {
+      "id": "number",
+      "name": "Number",
+      "description": "Number of the partition in the panel"
+    }
+  ],
+  "ui": [
+    {
+      "id": "pin_to_disarm",
+      "name": "PIN to disarm",
+      "description": "The app asks for the PIN before it disarms"
+    }
+  ],
+  "state": [
+    {
+      "id": "last_arm",
+      "name": "Last: Arm away",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_arm_stay",
+      "name": "Last: Arm stay",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_arm_night",
+      "name": "Last: Arm night",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_disarm",
+      "name": "Last: Disarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "last_clear_alarm",
+      "name": "Last: Clear alarm",
+      "description": "Last value of the input, which tells a new pulse from a repeated one"
+    },
+    {
+      "id": "from_app",
+      "name": "From the app",
+      "description": "The input being handled was written by the app"
+    }
+  ]
+}

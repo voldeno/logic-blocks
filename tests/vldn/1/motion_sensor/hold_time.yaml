@@ -1,0 +1,43 @@
+name: "presence outlives the motion by the hold time"
+
+config:
+  hold_time: 0.3
+
+steps:
+  - action: "set_inputs"
+    inputs:
+      source: true
+  - action: "assert_outputs"
+    expected_outputs:
+      motion: true
+      presence: true
+
+  - action: "set_inputs"
+    inputs:
+      source: false
+  - action: "assert_outputs"
+    expected_outputs:
+      motion: false
+      presence: true
+
+  - action: "wait"
+    duration_ms: 150
+  - action: "set_inputs"
+    comment: "New motion takes the countdown back"
+    inputs:
+      source: true
+  - action: "wait"
+    duration_ms: 300
+  - action: "assert_outputs"
+    expected_outputs:
+      presence: true
+
+  - action: "set_inputs"
+    inputs:
+      source: false
+  - action: "wait"
+    duration_ms: 500
+  - action: "assert_outputs"
+    expected_outputs:
+      motion: false
+      presence: false

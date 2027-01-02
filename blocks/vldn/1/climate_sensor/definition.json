@@ -1,0 +1,111 @@
+{
+  "name": "Climate sensor",
+  "group": "process",
+  "abstract": true,
+  "widget": true,
+  "inputs": [
+    {
+      "id": "temperature",
+      "abbrev": "T",
+      "type": "NUMBER",
+      "unit": "°C",
+      "default": "-1000.0"
+    },
+    {
+      "id": "humidity",
+      "abbrev": "H",
+      "type": "NUMBER",
+      "unit": "%",
+      "default": "-1.0"
+    },
+    {
+      "id": "co2",
+      "abbrev": "CO2",
+      "type": "NUMBER",
+      "unit": "ppm",
+      "default": "-1.0"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "temperature",
+      "abbrev": "T",
+      "type": "NUMBER",
+      "unit": "°C",
+      "default": "-1000.0"
+    },
+    {
+      "id": "humidity",
+      "abbrev": "H",
+      "type": "NUMBER",
+      "unit": "%",
+      "default": "-1.0"
+    },
+    {
+      "id": "low_battery",
+      "abbrev": "LB",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "fault",
+      "abbrev": "F",
+      "type": "NUMBER",
+      "default": "0"
+    },
+    {
+      "id": "co2",
+      "abbrev": "CO2",
+      "type": "NUMBER",
+      "unit": "ppm",
+      "default": "-1.0"
+    }
+  ],
+  "config": [
+    {
+      "id": "temp_offset",
+      "type": "NUMBER",
+      "unit": "°C",
+      "default": "0"
+    }
+  ],
+  "ui": [
+    {
+      "id": "decimals",
+      "type": "NUMBER",
+      "default": "1",
+      "min": "0",
+      "max": "2"
+    }
+  ],
+  "state": [
+    {
+      "id": "unit_temperature",
+      "type": "NUMBER",
+      "unit": "°C",
+      "default": "-1000.0"
+    },
+    {
+      "id": "unit_humidity",
+      "type": "NUMBER",
+      "unit": "%",
+      "default": "-1.0"
+    },
+    {
+      "id": "unit_co2",
+      "type": "NUMBER",
+      "unit": "ppm",
+      "default": "-1.0"
+    },
+    {
+      "id": "unit_low_battery",
+      "type": "BOOLEAN",
+      "default": "false"
+    },
+    {
+      "id": "unit_fault",
+      "type": "NUMBER",
+      "default": "0"
+    }
+  ]
+}

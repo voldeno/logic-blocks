@@ -1,0 +1,249 @@
+// Alarm panel - abstract block and gateway.
+//
+// One instance stands for one alarm control panel. It owns the only connection
+// to the panel, through the attached implementation (driver), and it is the
+// gateway the other alarm blocks are bound to by their "panel" config:
+// alarm_partition, alarm_input, alarm_output and the implementations that read
+// a sensor wired to the panel. They never talk to the driver - they call the
+// functions below with gateway::invoke and use the readings the driver
+// publishes - so none of them knows which panel this is.
+//
+// This block's own terminals work on "the whole": the partitions listed in the
+// partitions config.
+//
+// Numbering follows the panel: partitions, inputs and outputs count from 1.
+// "Input" is what panel makers call a zone - a detector line. A partition is
+// the group of inputs that is armed and disarmed together.
+//
+// Arming modes, shared by every alarm block and driver:
+//   1 away   everything armed
+//   2 stay   people inside, interior detectors left out
+//   3 night  as stay, without the entry delay
+// A panel that has no such mode uses its closest equivalent.
+//
+// The driver must declare:
+//
+//   panel_arm(mask, mode)            mask: bit n-1 set for partition n
+//   panel_disarm(mask)
+//   panel_clear_alarm(mask)
+//   panel_output_set(number, on)
+//   panel_input_bypass(number, on)
+//   panel_input_partition(number)    answered by the input.partition reading
+//       Each only has to accept the work: it returns 0 once the command is
+//       queued, otherwise an error code, published on the fault output. What
+//       the panel made of the command comes back later as a *.result reading.
+//
+// The driver reports the panel through this block's state, returning non-zero
+// from the run that changed it, so the runtime calls std::on_driver_update:
+//   unit_connected  the panel answers
+//   unit_armed      mask of the armed partitions
+//   unit_alarm      mask of the partitions in alarm
+//   unit_fire       mask of the partitions in fire alarm
+//   unit_tamper     some input or module is tampered with
+//   unit_trouble    the panel reports a trouble
+//   unit_fault      the fault value to publish
+//   unit_result     outcome of the last command, 0 when the panel took it
+//   unit_model      maker and model of the panel, as a text to show
+//   unit_firmware   firmware versions of the panel and of the module the driver
+//                   talks to, as a text to show
+// The last two stay empty when the panel does not tell, and keep their value
+// while it is away.
+//
+// And it publishes the readings the bound blocks use. The bitmap kinds hold one
+// bit per partition, input or output:
+//   online    key 0: the panel answers
+//   partition.armed  partition.stay  partition.night  partition.exit
+//   partition.entry  partition.alarm  partition.fire  partition.alarm_memory
+//   partition.violated   an input of the partition is active
+//   partition.result     outcome of the last command for the partition
+//   input.active  input.tamper  input.alarm  input.bypass  input.result
+//   input.partition      partition the input belongs to, 0 when the panel does
+//                        not tell; published only once asked for
+//   output.state  output.result
+// A result is 0 when the panel took the command, otherwise the fault to show.
+//
+// Faults, here and on the bound blocks:
+//   -1    no connection; the panel block says why with one of 1010 to 1015
+//   1     the panel does not know the user code
+//   17    cannot arm now, e.g. an input is active
+//   18    cannot arm
+//   1000  the driver is not configured
+//   1001  no user code configured
+//   1002  the panel did not answer the command
+//   1003  too many commands waiting
+//   1010  cannot connect: wrong address or port, no network, module off
+//   1011  the module takes the connection, but does not answer or closes it: the
+//         integration is encrypted and no key is configured, or the other way
+//         round, or the port belongs to another service
+//   1012  the module is busy with another integration client
+//   1013  the module stopped answering
+//   1014  the module answers, but some states could not be read yet
+//   1015  the integration key is wrong
+//   1100  no panel picked (bound blocks only)
+//   1101  the panel has no input or output of this number (bound blocks only)
+//   1102  no partitions configured (this block only)
+//   other values come from the panel
+
+fn bit(number) {
+    n = math::int(number)
+    if (n < 1 or n > 32) {
+        return 0
+    }
+    return 1 shl (n - 1)
+}
+
+// The partitions config is a comma separated list of numbers.
+fn whole() {
+    mask = 0
+    items = str::split(config::get("partitions"), ",")
+    while (str::split_has_next(items)) {
+        item = str::trim(str::split_next(items))
+        if (str::is_number(item)) {
+            mask = mask | bit(str::number(item))
+        }
+    }
+    return mask
+}
+
+fn publish() {
+    mask = whole()
+    armed = state::get("unit_armed") & mask
+    fault = state::get("unit_fault")
+    if (fault == 0) {
+        fault = state::get("invoke_rc")
+    }
+    if (fault == 0) {
+        fault = state::get("unit_result")
+    }
+    // A command lost with the connection is history once the panel is back.
+    if (fault == -1 and state::get("unit_connected")) {
+        fault = 0
+    }
+    output::set("armed", mask != 0 and armed == mask)
+    output::set("partially_armed", armed != 0 and armed != mask)
+    output::set("alarm", state::get("unit_alarm") != 0)
+    output::set("fire", state::get("unit_fire") != 0)
+    output::set("tamper", state::get("unit_tamper"))
+    output::set("trouble", state::get("unit_trouble"))
+    output::set("connected", state::get("unit_connected"))
+    output::set("fault", fault)
+    output::set("model", state::get("unit_model"))
+    output::set("firmware", state::get("unit_firmware"))
+}
+
+extern fn std::on_driver_update() {
+    publish()
+}
+
+// Closes a command. One that was accepted gets its *.result from the driver later;
+// one that was refused right away gets it here, so that the bound block sees why.
+fn done(rc) {
+    state::set("invoke_rc", rc)
+    state::set("unit_result", 0)
+    publish()
+}
+
+fn done_partitions(mask, rc) {
+    n = 1
+    while (rc != 0 and n <= 32) {
+        if ((mask shr (n - 1)) & 1 == 1) {
+            gateway::publish("partition.result", n, rc)
+        }
+        n += 1
+    }
+    done(rc)
+}
+
+// The functions the bound blocks call with gateway::invoke.
+
+extern fn partition_arm(number, mode) {
+    mask = bit(number)
+    if (mask != 0) {
+        done_partitions(mask, std::invoke("panel_arm", mask, math::int(mode)))
+    }
+}
+
+extern fn partition_disarm(number) {
+    mask = bit(number)
+    if (mask != 0) {
+        done_partitions(mask, std::invoke("panel_disarm", mask))
+    }
+}
+
+extern fn partition_clear_alarm(number) {
+    mask = bit(number)
+    if (mask != 0) {
+        done_partitions(mask, std::invoke("panel_clear_alarm", mask))
+    }
+}
+
+extern fn output_set(number, on) {
+    rc = std::invoke("panel_output_set", math::int(number), on)
+    if (rc != 0) {
+        gateway::publish("output.result", math::int(number), rc)
+    }
+    done(rc)
+}
+
+extern fn input_bypass(number, on) {
+    rc = std::invoke("panel_input_bypass", math::int(number), on)
+    if (rc != 0) {
+        gateway::publish("input.result", math::int(number), rc)
+    }
+    done(rc)
+}
+
+// A question, not a command, so its result does not touch the fault output.
+extern fn input_partition(number) {
+    std::invoke("panel_input_partition", math::int(number))
+}
+
+extern fn std::on_app_input(channel) {
+    state::set("from_app", true)
+}
+
+// The arming inputs are pulses. A block upstream can repeat a high input without
+// it having changed, which must not send the command again. A tap in the app always
+// counts, and leaves alone what is remembered of the wire.
+fn pressed(channel, from_app) {
+    on = false
+    if (input::value()) {
+        on = true
+    }
+    if (from_app) {
+        return on
+    }
+    id = str::concat("last_", channel)
+    before = state::get(id)
+    if (on != before) {
+        state::set(id, on)
+    }
+    return on and !before
+}
+
+from_app = state::get("from_app")
+state::set("from_app", false)
+
+channel = input::channel()
+publish()
+if (channel == "arm" or channel == "arm_stay" or channel == "disarm" or channel == "clear_alarm") {
+    if (pressed(channel, from_app)) {
+        mask = whole()
+        rc = 1102
+        if (mask != 0) {
+            if (channel == "arm") {
+                rc = std::invoke("panel_arm", mask, 1)
+            }
+            if (channel == "arm_stay") {
+                rc = std::invoke("panel_arm", mask, 2)
+            }
+            if (channel == "disarm") {
+                rc = std::invoke("panel_disarm", mask)
+            }
+            if (channel == "clear_alarm") {
+                rc = std::invoke("panel_clear_alarm", mask)
+            }
+        }
+        done_partitions(mask, rc)
+    }
+}

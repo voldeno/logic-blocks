@@ -1,0 +1,88 @@
+{
+  "description": "Temperature, humidity and CO2 of one place, from a sensor wired to a module, wireless, or connected to the inputs.",
+  "inputs": [
+    {
+      "id": "temperature",
+      "name": "Temperature",
+      "description": "Temperature from any other block, for sensors without an implementation"
+    },
+    {
+      "id": "humidity",
+      "name": "Humidity",
+      "description": "Humidity from any other block, for sensors without an implementation"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "CO2 concentration from any other block, for sensors without an implementation"
+    }
+  ],
+  "outputs": [
+    {
+      "id": "temperature",
+      "name": "Temperature",
+      "description": "Measured temperature, -1000 when not known"
+    },
+    {
+      "id": "humidity",
+      "name": "Humidity",
+      "description": "Measured relative humidity, -1 when not known or not measured"
+    },
+    {
+      "id": "low_battery",
+      "name": "Low battery",
+      "description": "High when the battery of the sensor needs replacing"
+    },
+    {
+      "id": "fault",
+      "name": "Fault",
+      "description": "0 when all is well, -1 when the sensor cannot be reached, 1005 - device unknown to the hub, 1100 - no panel or hub picked, 1101 - no such input in the panel, 1102 - no device configured"
+    },
+    {
+      "id": "co2",
+      "name": "CO2",
+      "description": "Measured CO2 concentration, -1 when not known or not measured"
+    }
+  ],
+  "config": [
+    {
+      "id": "temp_offset",
+      "name": "Temperature offset",
+      "description": "Added to the measured temperature"
+    }
+  ],
+  "ui": [
+    {
+      "id": "decimals",
+      "name": "Decimals",
+      "description": "Number of decimal places shown in the app"
+    }
+  ],
+  "state": [
+    {
+      "id": "unit_temperature",
+      "name": "Reported temperature",
+      "description": "Temperature reported by the implementation, -1000 when not known"
+    },
+    {
+      "id": "unit_humidity",
+      "name": "Reported humidity",
+      "description": "Humidity reported by the implementation, -1 when not known"
+    },
+    {
+      "id": "unit_co2",
+      "name": "Reported CO2",
+      "description": "CO2 concentration reported by the implementation, -1 when not known"
+    },
+    {
+      "id": "unit_low_battery",
+      "name": "Reported low battery",
+      "description": "Low battery reported by the implementation"
+    },
+    {
+      "id": "unit_fault",
+      "name": "Reported fault",
+      "description": "Fault reported by the implementation"
+    }
+  ]
+}

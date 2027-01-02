@@ -1,0 +1,109 @@
+// Alarm partition - arms, disarms and shows one partition of an alarm panel.
+//
+// Bound to an alarm_panel by the "panel" config. The state comes from the readings
+// the panel publishes, the commands go to its functions; the contract is described
+// in the alarm_panel block.
+//
+// While the panel cannot be reached the outputs keep their last values and the
+// fault output says -1. Other faults are listed in the alarm_panel block.
+
+fn publish() {
+    n = math::int(config::get("number"))
+    // Every reading is fetched on every run: gateway::read is what subscribes to it.
+    online = gateway::read("online", 0, false)
+    armed = gateway::read("partition.armed", n, false)
+    stay = gateway::read("partition.stay", n, false)
+    night = gateway::read("partition.night", n, false)
+    exit = gateway::read("partition.exit", n, false)
+    entry = gateway::read("partition.entry", n, false)
+    alarm = gateway::read("partition.alarm", n, false)
+    fire = gateway::read("partition.fire", n, false)
+    memory = gateway::read("partition.alarm_memory", n, false)
+    violated = gateway::read("partition.violated", n, false)
+    result = gateway::read("partition.result", n, 0)
+
+    if (config::get("panel") == "") {
+        output::set("fault", 1100)
+        return
+    }
+    if (!online) {
+        output::set("fault", -1)
+        return
+    }
+    mode = 0
+    if (armed) {
+        mode = 1
+        if (stay) {
+            mode = 2
+        }
+        if (night) {
+            mode = 3
+        }
+    }
+    output::set("armed", armed)
+    output::set("mode", mode)
+    output::set("arming", exit)
+    output::set("entry_delay", entry)
+    output::set("alarm", alarm)
+    output::set("fire", fire)
+    output::set("alarm_memory", memory)
+    output::set("violated", violated)
+    // A command lost with the connection is history once the panel is back.
+    if (result == -1) {
+        result = 0
+    }
+    output::set("fault", result)
+}
+
+extern fn gateway::on_update() {
+    publish()
+}
+
+extern fn std::on_app_input(channel) {
+    state::set("from_app", true)
+}
+
+// The arming inputs are pulses. A block upstream can repeat a high input without
+// it having changed, which must not send the command again. A tap in the app always
+// counts, and leaves alone what is remembered of the wire.
+fn pressed(channel, from_app) {
+    on = false
+    if (input::value()) {
+        on = true
+    }
+    if (from_app) {
+        return on
+    }
+    id = str::concat("last_", channel)
+    before = state::get(id)
+    if (on != before) {
+        state::set(id, on)
+    }
+    return on and !before
+}
+
+from_app = state::get("from_app")
+state::set("from_app", false)
+
+channel = input::channel()
+publish()
+if (channel == "arm" or channel == "arm_stay" or channel == "arm_night" or channel == "disarm" or channel == "clear_alarm") {
+    if (pressed(channel, from_app)) {
+        n = math::int(config::get("number"))
+        if (channel == "arm") {
+            gateway::invoke("partition_arm", n, 1)
+        }
+        if (channel == "arm_stay") {
+            gateway::invoke("partition_arm", n, 2)
+        }
+        if (channel == "arm_night") {
+            gateway::invoke("partition_arm", n, 3)
+        }
+        if (channel == "disarm") {
+            gateway::invoke("partition_disarm", n)
+        }
+        if (channel == "clear_alarm") {
+            gateway::invoke("partition_clear_alarm", n)
+        }
+    }
+}

@@ -1,0 +1,18 @@
+{
+  "description": "Odczytuje czujnik ruchu podłączony do centrali alarmowej, korzystając z połączenia bloku centrali.",
+  "inputs": [],
+  "outputs": [],
+  "config": [
+    {
+      "id": "panel",
+      "name": "Centrala alarmowa",
+      "description": "Blok centrali alarmowej, do którego należy ten blok"
+    },
+    {
+      "id": "input",
+      "name": "Wejście",
+      "description": "Numer wejścia centrali, do którego podłączony jest czujnik"
+    }
+  ],
+  "state": []
+}
